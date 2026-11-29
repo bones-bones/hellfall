@@ -228,7 +228,7 @@ export const useNavToSearch = () => {
       searchToSet.append('q', query);
     }
 
-    const newUrl = `/${searchToSet.size ? `?${searchToSet.toString()}` : ''}`;
+    const newUrl = `/search${searchToSet.size ? `?${searchToSet.toString()}` : ''}`;
     navigate(newUrl, {
       replace: false,
     });

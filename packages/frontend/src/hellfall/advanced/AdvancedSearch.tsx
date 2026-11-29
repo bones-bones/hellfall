@@ -619,7 +619,7 @@ export const AdvancedSearch = () => {
       <StartButton
         colors={inputButtonColors}
         // cs={startButton}
-        to={localQuery ? `/?q=${encodeURIComponent(localQuery)}` : '/'}
+        to={localQuery ? `/search?q=${encodeURIComponent(localQuery)}` : '/search'}
         onClick={(e: React.MouseEvent) => {
           if (!(e.button === 1 || e.metaKey || e.ctrlKey)) {
             setInputUnique(defaultUnique);

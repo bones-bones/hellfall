@@ -50,7 +50,7 @@ export const TagSection = ({
             <span key={tagEntry}>
               <TagLink data-pending-remove={pendingRemove}>
                 <Link
-                  to={`/?${new URLSearchParams([
+                  to={`/search?${new URLSearchParams([
                     ['q', `tag=${tagEntry.replaceAll('"', '')}`],
                   ]).toString()}`}
                   target="_blank"
@@ -102,7 +102,7 @@ export const TagSection = ({
               {(displayCard.tags?.length || i > 0) && ', '}
               <TagLink data-pending-add={pendingAdd}>
                 <Link
-                  to={`/?${new URLSearchParams([
+                  to={`/search?${new URLSearchParams([
                     ['q', `tag:${tagEntry.replaceAll('"', '')}`],
                   ]).toString()}`}
                   target="_blank"

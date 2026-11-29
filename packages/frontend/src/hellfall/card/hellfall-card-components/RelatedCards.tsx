@@ -145,7 +145,7 @@ export const RelatedCards = ({
             <RelatedRow>
               <RelatedHeader>
                 <HeaderLink
-                  to={`/?q=${encodeURIComponent(
+                  to={`/search?q=${encodeURIComponent(
                     `~oracleid:${allPrints[0].oracle_id} include:extras`
                   )}`}
                 >
@@ -175,7 +175,7 @@ export const RelatedCards = ({
           <RelatedRow>
             <RelatedHeader>
               <HeaderLink
-                to={`/?q=${encodeURIComponent(
+                to={`/search?q=${encodeURIComponent(
                   `oracleid:${allPrints[0].oracle_id} include:extras unique:prints`
                 )}`}
               >

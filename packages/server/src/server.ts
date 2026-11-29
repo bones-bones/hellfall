@@ -11,6 +11,7 @@ import { doneHandler } from './api/discord/done.ts';
 import { cardTagsHandler } from './api/cardTags.ts';
 import { searchHandler } from './api/search.ts';
 import { changesetsHandler } from './api/changesets.ts';
+import { frontPagesHandler } from './api/frontPages.ts';
 import {
   catalogSyncHandler,
   catalogSyncStatusHandler,
@@ -46,6 +47,7 @@ const routes: Record<string, (req: HandlerRequest, res: HandlerResponse) => void
 
 const CARD_API_PREFIX = '/api/cards/';
 const CHANGESETS_PREFIX = '/api/changesets';
+const FRONTPAGE_PREFIX = '/api/frontpage';
 const CATALOG_SYNC_PREFIX = '/api/admin/catalog/sync';
 
 function parseCatalogSyncPath(path: string): { jobId: string; action: 'status' | 'run' } | null {
@@ -127,6 +129,12 @@ createServer(async (incoming: IncomingMessage, res: ServerResponse) => {
       const changesetId = parts[0] || null;
       const action = parts[1] || null;
       await changesetsHandler(req, res as HandlerResponse, changesetId, action);
+      return;
+    }
+
+    if (path === FRONTPAGE_PREFIX || path.startsWith(FRONTPAGE_PREFIX + '/')) {
+      const rest = path.slice(FRONTPAGE_PREFIX.length).replace(/^\//, '');
+      await frontPagesHandler(req, res as HandlerResponse, rest);
       return;
     }
 
