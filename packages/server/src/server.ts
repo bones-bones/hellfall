@@ -7,7 +7,6 @@ import type { HandlerRequest, HandlerResponse } from './api/lib/types.ts';
 
 assertProductionEnv();
 import { tagHandler } from './api/tag.ts';
-import { watchwolfHandler } from './api/watchwolf.ts';
 import { loginHandler } from './api/discord/login.ts';
 import { callbackHandler } from './api/discord/callback.ts';
 import { doneHandler } from './api/discord/done.ts';
@@ -40,7 +39,6 @@ const routes: Record<string, (req: HandlerRequest, res: HandlerResponse) => void
     '/api/me': meHandler,
     '/api/logout': logoutHandler,
     '/api/tag': tagHandler,
-    '/api/watchwolf': watchwolfHandler,
     '/api/discord/login': loginHandler,
     '/api/discord/callback': callbackHandler,
     '/api/discord/done': doneHandler,

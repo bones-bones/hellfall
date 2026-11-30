@@ -139,13 +139,4 @@ export const env = {
     const v = process.env.CATALOG_SYNC_API_KEY?.trim();
     return v || undefined;
   },
-
-  /**
-   * Bearer token for `POST /api/watchwolf`. When unset, POSTs are rejected (fail closed).
-   * The public WatchWolf UI uses a separate Cloud Run service; this endpoint is legacy.
-   */
-  get WATCHWOLF_API_KEY(): string | undefined {
-    const v = process.env.WATCHWOLF_API_KEY?.trim();
-    return v || undefined;
-  },
 };
