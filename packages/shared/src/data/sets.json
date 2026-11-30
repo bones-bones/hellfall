@@ -958,7 +958,7 @@
 			"set_type": "side",
 			"child_set_codes": [
 				"HCV_TAV"
-			],
+			]
 		},
 		{
 			"object": "set",
