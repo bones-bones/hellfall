@@ -90,6 +90,8 @@ export const allSetsList = [
   'SCL_19',
   'SCL_20',
   'PL1',
+  'TAV',
+  'HCV_TAV',
   'HCV_PL1',
   'HCV',
   'HCT',
@@ -193,6 +195,8 @@ export const setPageOrder = [
   'HC9_1',
   'HC9_0',
   'HC9',
+  'TAV',
+  'HCV_TAV',
   'All',
 ];
 

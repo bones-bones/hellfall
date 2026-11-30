@@ -445,6 +445,7 @@ export const AdvancedSearch = () => {
               'HC9.1',
               'SOH',
               'PL1',
+              'TAV',
               'SCL',
               'HDH',
             ]}
