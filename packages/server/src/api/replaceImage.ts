@@ -1,6 +1,7 @@
 import { Firestore } from '@google-cloud/firestore';
 import { HCCard } from '@hellfall/shared/types';
 import { withCors, env, HandlerRequest, HandlerResponse, requireDatabaseRoleAuth } from './lib';
+import { BodyTooLargeError, IMAGE_JSON_BODY_LIMIT, readJsonBody } from './lib/readJsonBody.ts';
 import {
   isImageGcsConfigured,
   replaceImageBase64AtGcsUrl,
@@ -25,14 +26,6 @@ type ImageProp = (typeof imageProps)[number];
 
 function isImageProp(value: unknown): value is ImageProp {
   return typeof value === 'string' && imageProps.includes(value as ImageProp);
-}
-
-async function readJsonBody(req: HandlerRequest): Promise<unknown> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of req) chunks.push(chunk);
-  const raw = Buffer.concat(chunks).toString('utf-8');
-  if (!raw) return {};
-  return JSON.parse(raw);
 }
 
 function resolveImageUrl(
@@ -106,8 +99,13 @@ export const replaceImageHandler = async (
     cardName?: string;
   };
   try {
-    body = (await readJsonBody(req)) as typeof body;
-  } catch {
+    body = (await readJsonBody(req, IMAGE_JSON_BODY_LIMIT)) as typeof body;
+  } catch (err) {
+    if (err instanceof BodyTooLargeError) {
+      res.statusCode = 413;
+      res.end(JSON.stringify({ ok: false, reason: 'body_too_large' }));
+      return;
+    }
     res.statusCode = 400;
     res.end(JSON.stringify({ ok: false, reason: 'invalid_json' }));
     return;

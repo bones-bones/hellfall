@@ -21,6 +21,7 @@ import {
   HandlerRequest,
   HandlerResponse,
 } from '../lib/index.ts';
+import { BodyTooLargeError, IMAGE_JSON_BODY_LIMIT, readJsonBody } from '../lib/readJsonBody.ts';
 import { scheduleCatalogPublish } from '../../lib/publishCatalog.ts';
 import { uploadImageBase64ToGcs } from '../../lib/imageGcs.ts';
 import { cardMap } from '../cardMap.ts';
@@ -59,20 +60,27 @@ function postcardBodyContext(
   };
 }
 
-async function readJsonBody(req: HandlerRequest): Promise<unknown> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of req) chunks.push(chunk);
-  const raw = Buffer.concat(chunks).toString('utf-8');
-  if (!raw) return {};
+const newCardId = () => crypto.randomUUID();
+
+/** Only accept https image URLs under the configured card-image GCS bucket. */
+function isAllowedPostcardImageUrl(url: string): boolean {
   try {
-    return JSON.parse(raw);
-  } catch (err) {
-    console.warn('[postcard] json parse failed', { bytes: raw.length }, err);
-    throw err;
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:') return false;
+    const bucket = env.IMAGE_GCS_CARD_IMAGE_BUCKET;
+    const hostOk =
+      parsed.hostname === 'storage.googleapis.com' ||
+      parsed.hostname === `${bucket}.storage.googleapis.com`;
+    if (!hostOk) return false;
+    if (parsed.hostname === 'storage.googleapis.com') {
+      const prefix = `/${bucket}/`;
+      return parsed.pathname === `/${bucket}` || parsed.pathname.startsWith(prefix);
+    }
+    return true;
+  } catch {
+    return false;
   }
 }
-
-const newCardId = () => crypto.randomUUID();
 const newUnlessValid = (id?: string) => (id && isValidV4UUID(id) ? id : newCardId());
 
 /** Resolve print UUID for GCS image keys — never use hcid as the object key. */
@@ -242,7 +250,11 @@ async function resolveImageUrl(body: PostcardBody, cardId: string): Promise<stri
     }
   }
   if (typeof body.image === 'string' && body.image.trim()) {
-    return body.image.trim();
+    const imageUrl = body.image.trim();
+    if (!isAllowedPostcardImageUrl(imageUrl)) {
+      throw new Error('invalid_image_url');
+    }
+    return imageUrl;
   }
   throw new Error('invalid_body');
 }
@@ -339,10 +351,10 @@ async function upsertPostcard(body: PostcardBody) {
 }
 
 async function rollbackPostcard(body: RollbackBody) {
-  if (typeof body.docId !== 'string' || !body.docId.trim()) {
+  if (typeof body.docId !== 'string' || !isValidV4UUID(body.docId.trim())) {
     throw new Error('invalid_body');
   }
-  const docRef = cardsCol.doc(body.docId);
+  const docRef = cardsCol.doc(body.docId.trim());
   if (body.wasCreate) {
     await docRef.delete();
     scheduleCatalogPublish();
@@ -380,7 +392,7 @@ export const postcardHandler = async (
   let body: PostcardBody | RollbackBody | undefined;
 
   try {
-    body = (await readJsonBody(req)) as PostcardBody | RollbackBody;
+    body = (await readJsonBody(req, IMAGE_JSON_BODY_LIMIT)) as PostcardBody | RollbackBody;
 
     if (action === 'rollback') {
       await rollbackPostcard(body as RollbackBody);

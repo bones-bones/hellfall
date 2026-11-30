@@ -9,6 +9,7 @@ import {
   requireJudgeAuth,
   requireReviewerAuth,
 } from './lib';
+import { BodyTooLargeError, readJsonBody } from './lib/readJsonBody.ts';
 import { recardCardChangeset } from '../lib/cardAudit.ts';
 import {
   anyChange,
@@ -125,13 +126,6 @@ function isRulingsOnlyChanges(changes: unknown): boolean {
   );
 }
 
-async function readJsonBody(req: HandlerRequest): Promise<unknown> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of req) chunks.push(chunk);
-  const body = Buffer.concat(chunks).toString('utf-8');
-  return body ? JSON.parse(body) : {};
-}
-
 /** GET /api/changesets — list changesets, filterable by ?status= and ?cardId= */
 async function listChangesets(req: HandlerRequest, res: HandlerResponse): Promise<void> {
   const auth = await requireReviewerAuth(req, res, true);
@@ -179,7 +173,12 @@ async function createChangeset(req: HandlerRequest, res: HandlerResponse): Promi
   let body: { cardId?: string; changes?: unknown; comment?: string };
   try {
     body = (await readJsonBody(req)) as typeof body;
-  } catch {
+  } catch (err) {
+    if (err instanceof BodyTooLargeError) {
+      res.statusCode = 413;
+      res.end(JSON.stringify({ ok: false, reason: 'body_too_large' }));
+      return;
+    }
     res.statusCode = 400;
     res.end(JSON.stringify({ ok: false, reason: 'invalid_json' }));
     return;

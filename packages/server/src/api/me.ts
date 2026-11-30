@@ -52,6 +52,7 @@ export const meHandler = async (req: HandlerRequest, res: HandlerResponse): Prom
   );
 
   res.statusCode = 200;
+  // Capability flags only — do not return raw Discord role snowflakes.
   res.end(
     JSON.stringify({
       user: {
@@ -64,7 +65,6 @@ export const meHandler = async (req: HandlerRequest, res: HandlerResponse): Prom
         canSyncCatalog,
         canApproveChangesets,
       },
-      guild: guild ?? undefined,
     })
   );
 };

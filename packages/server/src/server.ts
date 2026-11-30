@@ -1,10 +1,12 @@
 import 'dotenv/config';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { parse as parseUrl } from 'node:url';
+import { assertProductionEnv } from './api/lib/assertProductionEnv.ts';
 import { withCors } from './api/lib/cors.ts';
 import type { HandlerRequest, HandlerResponse } from './api/lib/types.ts';
+
+assertProductionEnv();
 import { tagHandler } from './api/tag.ts';
-import { watchwolfHandler } from './api/watchwolf.ts';
 import { loginHandler } from './api/discord/login.ts';
 import { callbackHandler } from './api/discord/callback.ts';
 import { doneHandler } from './api/discord/done.ts';
@@ -37,7 +39,6 @@ const routes: Record<string, (req: HandlerRequest, res: HandlerResponse) => void
     '/api/me': meHandler,
     '/api/logout': logoutHandler,
     '/api/tag': tagHandler,
-    '/api/watchwolf': watchwolfHandler,
     '/api/discord/login': loginHandler,
     '/api/discord/callback': callbackHandler,
     '/api/discord/done': doneHandler,
