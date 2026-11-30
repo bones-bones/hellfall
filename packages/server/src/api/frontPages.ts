@@ -9,6 +9,7 @@ import {
 import { cardMap } from './cardMap.ts';
 import { withCors } from './lib/cors.ts';
 import { env } from './lib/env.ts';
+import { BodyTooLargeError, readJsonBody } from './lib/readJsonBody.ts';
 import { requireAdminAuth } from './lib/requireAdminAuth.ts';
 import { requireGuildMemberAuth } from './lib/requireGuildMemberAuth.ts';
 import type { HandlerRequest, HandlerResponse } from './lib/types.ts';
@@ -63,13 +64,6 @@ function serializeFrontPage(data: FrontPageDoc, id: string): FrontPageConfig {
     updatedAt: toIso(data.updatedAt),
     shownOn: data.shownOn ?? null,
   };
-}
-
-async function readJsonBody(req: HandlerRequest): Promise<unknown> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of req) chunks.push(chunk);
-  const body = Buffer.concat(chunks).toString('utf-8');
-  return body ? JSON.parse(body) : {};
 }
 
 function parseThemeAndCards(
@@ -207,7 +201,12 @@ async function putMine(req: HandlerRequest, res: HandlerResponse): Promise<void>
   let body: unknown;
   try {
     body = await readJsonBody(req);
-  } catch {
+  } catch (err) {
+    if (err instanceof BodyTooLargeError) {
+      res.statusCode = 413;
+      res.end(JSON.stringify({ ok: false, reason: 'body_too_large' }));
+      return;
+    }
     res.statusCode = 400;
     res.end(JSON.stringify({ ok: false, reason: 'invalid_json' }));
     return;

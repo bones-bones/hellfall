@@ -55,7 +55,8 @@ Unified backend: Discord OAuth (auth), WatchWolfWar (Firestore), tags, card data
    - `DISCORD_CLIENT_SECRET` – from Discord app
    - `JWT_SECRET` – random string (e.g. `openssl rand -base64 32`)
    - `FRONTEND_URL` – where the React app lives (e.g. `https://user.github.io/hellfall`)
-   - Optional: `AUTH_SERVER_URL` (defaults to `http://localhost:3003` when unset), `COOKIE_NAME`, `COOKIE_DOMAIN`, `JWT_ISSUER`
+   - Optional: `AUTH_SERVER_URL` (defaults to `http://localhost:3003` when unset), `COOKIE_NAME`, `COOKIE_DOMAIN`, `JWT_ISSUER`. **Required in production / Cloud Run** (must be the public HTTPS URL; localhost fails startup).
+   - Optional local-only: `DEV_AUTH_BYPASS=true` returns a contributor session without a cookie. Never set on Cloud Run.
    - Optional: `CARDS_LOAD_API_URL` — if set, startup loads the catalog from `{CARDS_LOAD_API_URL}/api/cards/load` instead of Firestore. Do **not** point this at `AUTH_SERVER_URL`; the server reads Firestore directly by default.
    - **Card tags:** Firestore database **`hellscube`**, collection **`cards`**. Each doc has full card data plus `baseTags`, merged `tags`, and override arrays `added` / `removed`. Edits append to subcollection **`audit`** (`FIRESTORE_AUDIT_SUBCOLLECTION`) with `action`, `field`, `changes` (before/after), `username`, `userId`, and server timestamp.
    - **Daily front page:** Firestore collection **`frontPages`** (`FIRESTORE_FRONTPAGES_COLLECTION`). Docs hold `theme`, six `cardIds`, `status` (`queued` \| `shown` \| `removed`), `shownOn` (LA date), and submitter metadata. Composite indexes live in repo-root [`firestore.indexes.json`](../../firestore.indexes.json) (project `hellfall-489004` / database `hellscube`). Guild members queue via `/api/frontpage/mine`; `GET /today` promotes the oldest queue item for the day.
@@ -64,6 +65,7 @@ Unified backend: Discord OAuth (auth), WatchWolfWar (Firestore), tags, card data
    - **Catalog snapshot:** `/api/cards/load` reads bundled JSON or GCS — not Firestore on cache miss. Default bucket **`hellscube-images`** (`CATALOG_GCS_BUCKET`): `POST /api/admin/catalog/sync` accepts a job (**202**); `POST /api/admin/catalog/sync/:jobId/run` uploads gzip-compressed `catalog.json` + `catalog-manifest.json`. Postcard ingest still debounces an in-process publish. Browser `fetch` uses `CARD_CATALOG_URL` (defaults to `https://storage.googleapis.com/hellscube-images/catalog.json`). Apply [misc/cors.json](../../misc/cors.json) to the bucket.
    - **Image hosting (mork postcard):** `IMAGE_GCS_CARD_IMAGE_BUCKET` (default **`hellscube-images`**). Cloud Run SA needs `storage.objectAdmin`; objects must be publicly readable.
    - **Mork postcard auth:** `MORK_POSTCARD_API_KEY` — Bearer token for `POST /api/cards/postcard` and `/rollback`.
+   - **WatchWolf writes:** `WATCHWOLF_API_KEY` — Bearer for `POST /api/watchwolf`. When unset, POSTs return 503 (fail closed). The public WatchWolf UI uses a separate Cloud Run service.
 
 ## Running the server
 

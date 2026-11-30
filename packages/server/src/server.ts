@@ -1,8 +1,11 @@
 import 'dotenv/config';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { parse as parseUrl } from 'node:url';
+import { assertProductionEnv } from './api/lib/assertProductionEnv.ts';
 import { withCors } from './api/lib/cors.ts';
 import type { HandlerRequest, HandlerResponse } from './api/lib/types.ts';
+
+assertProductionEnv();
 import { tagHandler } from './api/tag.ts';
 import { watchwolfHandler } from './api/watchwolf.ts';
 import { loginHandler } from './api/discord/login.ts';

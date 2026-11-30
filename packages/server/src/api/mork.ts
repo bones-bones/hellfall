@@ -1,4 +1,5 @@
-import { withCors, HandlerRequest, HandlerResponse, env } from './lib';
+import { withCors, HandlerRequest, HandlerResponse, env, requirePostcardAuth } from './lib';
+import { BodyTooLargeError, readJsonBody } from './lib/readJsonBody.ts';
 import { cardMap } from './cardMap.ts';
 import { Firestore } from '@google-cloud/firestore';
 import {
@@ -40,12 +41,6 @@ type CommandBody = {
   card_names?: string[];
   include_options?: boolean;
 };
-async function readJsonBody(req: HandlerRequest): Promise<unknown> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of req) chunks.push(chunk);
-  const body = Buffer.concat(chunks).toString('utf-8');
-  return body ? JSON.parse(body) : {};
-}
 
 const jsonHeaders = (req: HandlerRequest): Record<string, string> => {
   return withCors({ 'Content-Type': 'application/json' }, req);
@@ -95,12 +90,15 @@ const splitOptions = (cardName: string): [string, displayOptions] => {
 export async function morkHandler(req: HandlerRequest, res: HandlerResponse) {
   const headers = jsonHeaders(req);
   Object.entries(headers).forEach(([k, v]) => res.setHeader(k, v));
-  if (req.method !== 'GET') {
+  if (req.method !== 'GET' && req.method !== 'POST') {
     res.statusCode = 405;
-    res.setHeader('Allow', 'GET');
+    res.setHeader('Allow', 'GET, POST');
     res.end();
     return;
   }
+  // Not currently routed in server.ts; if wired, require the same bearer as postcard.
+  if (!requirePostcardAuth(req, res)) return;
+
   let body: CommandBody | undefined;
   try {
     body = (await readJsonBody(req)) as CommandBody;
@@ -110,6 +108,7 @@ export async function morkHandler(req: HandlerRequest, res: HandlerResponse) {
       return;
     }
     if (body.command == 'get_cache') {
+      // Full in-memory catalog dump — never expose without auth (checked above).
       res.statusCode = 200;
       res.end(JSON.stringify(cardMap));
       return;
@@ -192,6 +191,11 @@ export async function morkHandler(req: HandlerRequest, res: HandlerResponse) {
       return;
     }
   } catch (error) {
+    if (error instanceof BodyTooLargeError) {
+      res.statusCode = 413;
+      res.end(JSON.stringify({ ok: false, reason: 'body_too_large' }));
+      return;
+    }
     console.error('Error processing command:', error);
     res.statusCode = 500;
     res.end(JSON.stringify({ error: 'Internal server error' }));
