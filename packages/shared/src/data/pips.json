@@ -1412,6 +1412,16 @@
       ]
     },
     {
+      "filename": "mono/effects/Cranberry.png",
+      "symbol": "Cranberry",
+      "english": "one red mana that can be spent twice on spiders",
+      "represents_mana": true,
+      "mana_value": 1,
+      "colors": [
+        "R"
+      ]
+    },
+    {
       "filename": "mono/effects/Bitcoin.svg",
       "symbol": "Bitcoin",
       "english": "one black mana that can be used to buy a drug token instead of spent",
