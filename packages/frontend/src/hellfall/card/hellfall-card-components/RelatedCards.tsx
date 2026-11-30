@@ -105,9 +105,8 @@ export const RelatedCards = ({
         const shouldUseNum = allPrints.some(
           print => print.id != entry.id && getCollectorOrderSet(print.set) == setToUse
         );
-        return `${getSetPermissive(setToUse)?.name!}${
-          shouldUseNum ? ` #${entry.collector_number}` : ''
-        }`;
+        const setName = getSetPermissive(setToUse)?.name ?? setToUse;
+        return `${setName}${shouldUseNum ? ` #${entry.collector_number}` : ''}`;
       }
     },
     [relatedCards, allPrints, sourceCardId]
@@ -124,7 +123,7 @@ export const RelatedCards = ({
     if (newMouseY != mouseY) {
       setMouseY(newMouseY);
     }
-    if (src != tooltipSrc && !tooltipSrc) {
+    if (src != tooltipSrc) {
       setTooltipSrc(src);
     }
   };
@@ -137,6 +136,7 @@ export const RelatedCards = ({
   if (!relatedCards.length && allPrints.every(print => print.id == sourceCardId)) {
     return null;
   }
+  const oracleId = allPrints[0]?.oracle_id;
   return (
     <>
       {relatedCards.length > 0 && (
@@ -144,13 +144,15 @@ export const RelatedCards = ({
           <RelatedHead>
             <RelatedRow>
               <RelatedHeader>
-                <HeaderLink
-                  to={`/search?q=${encodeURIComponent(
-                    `~oracleid:${allPrints[0].oracle_id} include:extras`
-                  )}`}
-                >
-                  Related Cards & Tokens
-                </HeaderLink>
+                {oracleId ? (
+                  <HeaderLink
+                    to={`/search?q=${encodeURIComponent(`~oracleid:${oracleId} include:extras`)}`}
+                  >
+                    Related Cards & Tokens
+                  </HeaderLink>
+                ) : (
+                  'Related Cards & Tokens'
+                )}
               </RelatedHeader>
             </RelatedRow>
           </RelatedHead>
@@ -170,35 +172,41 @@ export const RelatedCards = ({
           </RelatedBody>
         </RelatedGrid>
       )}
-      <RelatedGrid>
-        <RelatedHead>
-          <RelatedRow>
-            <RelatedHeader>
-              <HeaderLink
-                to={`/search?q=${encodeURIComponent(
-                  `oracleid:${allPrints[0].oracle_id} include:extras unique:prints`
-                )}`}
-              >
-                Prints
-              </HeaderLink>
-            </RelatedHeader>
-          </RelatedRow>
-        </RelatedHead>
-        <RelatedBody>
-          {allPrints.map(entry => (
-            <RelatedRow key={entry.id}>
-              <CardCell
-                name={getDisplayName(entry)}
-                entry={entry}
-                isSourceCard={entry.id == sourceCardId}
-                onSinglePage={onSinglePage}
-                handleMouseMove={handleMouseMove}
-                handleMouseExit={handleMouseExit}
-              />
+      {allPrints.length > 0 ? (
+        <RelatedGrid>
+          <RelatedHead>
+            <RelatedRow>
+              <RelatedHeader>
+                {oracleId ? (
+                  <HeaderLink
+                    to={`/search?q=${encodeURIComponent(
+                      `oracleid:${oracleId} include:extras unique:prints`
+                    )}`}
+                  >
+                    Prints
+                  </HeaderLink>
+                ) : (
+                  'Prints'
+                )}
+              </RelatedHeader>
             </RelatedRow>
-          ))}
-        </RelatedBody>
-      </RelatedGrid>
+          </RelatedHead>
+          <RelatedBody>
+            {allPrints.map(entry => (
+              <RelatedRow key={entry.id}>
+                <CardCell
+                  name={getDisplayName(entry)}
+                  entry={entry}
+                  isSourceCard={entry.id == sourceCardId}
+                  onSinglePage={onSinglePage}
+                  handleMouseMove={handleMouseMove}
+                  handleMouseExit={handleMouseExit}
+                />
+              </RelatedRow>
+            ))}
+          </RelatedBody>
+        </RelatedGrid>
+      ) : null}
     </>
   );
 };

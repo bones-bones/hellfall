@@ -39,6 +39,10 @@ function AdminBody() {
   }, []);
 
   useEffect(() => {
+    document.title = 'Front page admin | Hellfall';
+  }, []);
+
+  useEffect(() => {
     if (!user?.isAdmin) {
       setLoading(false);
       return;
@@ -144,7 +148,11 @@ export function FrontPageAdmin() {
   if (!getAuthApiUrl()) {
     return <Navigate to="/" replace />;
   }
-  return <AdminBody />;
+  return (
+    <Suspense fallback={<SuspenseLoadingCube />}>
+      <AdminBody />
+    </Suspense>
+  );
 }
 
 const pageStyles = createStyles({

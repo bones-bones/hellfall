@@ -6,6 +6,7 @@ import {
   type FrontPageStatus,
   isValidV4UUID,
 } from '@hellfall/shared/utils';
+import { cardMap } from './cardMap.ts';
 import { withCors } from './lib/cors.ts';
 import { env } from './lib/env.ts';
 import { requireAdminAuth } from './lib/requireAdminAuth.ts';
@@ -97,6 +98,9 @@ function parseThemeAndCards(
     }
     if (seen.has(id)) {
       return { ok: false, reason: 'duplicate_card_ids' };
+    }
+    if (!cardMap.get(id)) {
+      return { ok: false, reason: 'unknown_card_ids' };
     }
     seen.add(id);
     cardIds.push(id);

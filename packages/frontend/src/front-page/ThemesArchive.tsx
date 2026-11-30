@@ -6,13 +6,14 @@ import { getAuthApiUrl } from '../auth/getAuthApiUrl';
 import { SuspenseLoadingCube } from '../SuspenseLoadingCube';
 import { createStyledButton, createStyledDiv, createStyledHeading } from '../styling';
 import { FrontPageCards } from './FrontPageCards';
-import { fetchFrontPageArchive } from './frontPageApi';
+import { ARCHIVE_PAGE_SIZE, fetchFrontPageArchive } from './frontPageApi';
 
 export function ThemesArchive() {
   const [items, setItems] = useState<FrontPageConfig[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(Boolean(getAuthApiUrl()));
   const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
 
   const load = useCallback(async (before?: string, append = false) => {
     if (!getAuthApiUrl()) {
@@ -25,6 +26,7 @@ export function ThemesArchive() {
     try {
       const next = await fetchFrontPageArchive(before);
       setItems(prev => (append ? [...prev, ...next] : next));
+      setHasMore(next.length >= ARCHIVE_PAGE_SIZE);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load');
@@ -32,6 +34,10 @@ export function ThemesArchive() {
       setLoading(false);
       setLoadingMore(false);
     }
+  }, []);
+
+  useEffect(() => {
+    document.title = 'Past themes | Hellfall';
   }, []);
 
   useEffect(() => {
@@ -66,7 +72,7 @@ export function ThemesArchive() {
               </Item>
             ))}
           </List>
-          {lastShownOn ? (
+          {hasMore && lastShownOn ? (
             <LoadMore
               type="button"
               disabled={loadingMore}

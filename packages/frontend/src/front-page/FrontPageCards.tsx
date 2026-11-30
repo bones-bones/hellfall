@@ -1,5 +1,5 @@
 import { useAtomValue } from 'jotai';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { createStyles } from '@workday/canvas-kit-styling';
 import type { FrontPageConfig } from '@hellfall/shared/utils';
 import { createStyledDiv, createStyledHeading, createStyledSpan } from '../styling';
@@ -18,12 +18,13 @@ export function FrontPageCards({
   showTheme?: boolean;
 }) {
   const cards = useAtomValue(cardsAtom);
+  const navigate = useNavigate();
 
   return (
     <Block>
-      {showTheme ? (
+      <ThemeRegion id="front-page-theme" hidden={!showTheme}>
         <ThemeHeading size={compact ? 'small' : 'medium'}>{frontPage.theme}</ThemeHeading>
-      ) : null}
+      </ThemeRegion>
       <Meta>
         by {frontPage.username}
         {frontPage.shownOn ? <> · {frontPage.shownOn}</> : null}
@@ -44,8 +45,9 @@ export function FrontPageCards({
               id={card.hcid}
               name={card.name}
               url={cardImageUrl(card)}
+              compact={compact}
               onClick={() => {
-                window.location.assign(`/card/${encodeURIComponent(card.hcid)}`);
+                navigate(`/card/${encodeURIComponent(card.hcid)}`);
               }}
             />
           );
@@ -63,6 +65,13 @@ const blockStyles = createStyles({
   width: '100%',
 });
 const Block = createStyledDiv(blockStyles, 'FrontPageCardsBlock');
+
+const themeRegionStyles = createStyles({
+  '&[hidden]': {
+    display: 'none',
+  },
+});
+const ThemeRegion = createStyledDiv(themeRegionStyles, 'FrontPageThemeRegion');
 
 const themeStyles = createStyles({
   margin: '0',

@@ -24,6 +24,10 @@ export function FrontPage() {
   const [themeVisible, setThemeVisible] = useState(false);
 
   useEffect(() => {
+    document.title = 'Hellfall';
+  }, []);
+
+  useEffect(() => {
     if (!getAuthApiUrl()) {
       setLoading(false);
       return;
@@ -88,12 +92,22 @@ export function FrontPage() {
         ) : frontPage ? (
           <Suspense fallback={<SuspenseLoadingCube />}>
             {themeVisible ? (
-              <HideThemeBtn type="button" onClick={() => setThemeVisible(false)}>
+              <HideThemeBtn
+                type="button"
+                aria-expanded={true}
+                aria-controls="front-page-theme"
+                onClick={() => setThemeVisible(false)}
+              >
                 Hide theme
               </HideThemeBtn>
             ) : (
-              <ShowThemeBtn type="button" onClick={() => setThemeVisible(true)}>
-                Show Theme
+              <ShowThemeBtn
+                type="button"
+                aria-expanded={false}
+                aria-controls="front-page-theme"
+                onClick={() => setThemeVisible(true)}
+              >
+                Show theme
               </ShowThemeBtn>
             )}
             <FrontPageCards frontPage={frontPage} showTheme={themeVisible} />

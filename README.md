@@ -6,11 +6,11 @@ This is a yarn workspace monorepo
 
 ## [hellfall frontend UI](./packages/frontend/)
 
-Core hellfall application
+Core hellfall application. `/` is the daily front page (search + featured theme/cards); card search is at `/search`.
 
 ## [server](./packages/server/)
 
-Serverless Discord OAuth login. Deploy to Cloud Run (or similar); set `REACT_APP_AUTH_API_URL` in the main app to show “Login with Discord” in the header.
+Discord OAuth, Firestore APIs (tags, changesets, daily front pages), catalog, and search. Deploy to Cloud Run (or similar); set `REACT_APP_AUTH_API_URL` in the main app for login and `/api/*`.
 
 ## [shared](./packages/shared/)
 

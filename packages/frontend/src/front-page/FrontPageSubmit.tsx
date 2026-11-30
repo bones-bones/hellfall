@@ -67,6 +67,10 @@ function SubmitForm() {
   const [hadQueuedOnLoad, setHadQueuedOnLoad] = useState(false);
 
   useEffect(() => {
+    document.title = 'Submit a front page | Hellfall';
+  }, []);
+
+  useEffect(() => {
     if (!user || !getAuthApiUrl()) {
       setLoaded(true);
       return;
@@ -235,9 +239,16 @@ function SubmitForm() {
           return (
             <Slot
               key={index}
-              type="button"
+              role="button"
+              tabIndex={0}
               data-active={activeSlot === index ? 'true' : 'false'}
               onClick={() => setActiveSlot(index)}
+              onKeyDown={e => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setActiveSlot(index);
+                }
+              }}
             >
               {card ? (
                 <>
@@ -357,7 +368,7 @@ const slotStyles = createStyles({
     boxShadow: '0 0 0 2px rgba(198, 144, 255, 0.35)',
   },
 });
-const Slot = createStyledButton(slotStyles, 'FrontPageSubmitSlot');
+const Slot = createStyledDiv(slotStyles, 'FrontPageSubmitSlot');
 
 const slotImgStyles = createStyles({
   width: '100%',
