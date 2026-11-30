@@ -949,12 +949,34 @@
 			"card_count": 720,
       "filename": "pl1.svg"
 		},
+    {
+			"object": "set",
+			"id": "a9052b75-d285-4a45-9aa1-11b6a4e8417d",
+			"code": "TAV",
+			"name": "Hell's Tavern and Grill",
+			"description": "Bar Cube: Description to  be added later. :)",
+			"set_type": "side",
+			"child_set_codes": [
+				"HCV_TAV"
+			],
+		},
 		{
 			"object": "set",
 			"id": "9d2193be-e5b6-43c7-b055-4136a8043b72",
 			"code": "HCV_PL1",
 			"name": "Hellscube V(eto).PL1",
 			"description": "Cards vetoed or slotsed from PL1.",
+			"set_type": "veto",
+      "released_at": "2026-11-25",
+			"parent_set_code": "HCV",
+			"card_count": 57
+		},
+    {
+			"object": "set",
+			"id": "24f85109-5f6e-410b-b149-fa84945b0b4b",
+			"code": "HCV_TAV",
+			"name": "Hellscube V(eto).TAV",
+			"description": "Cards vetoed or slotsed from TAV.",
 			"set_type": "veto",
 			"parent_set_code": "HCV",
 			"card_count": 0
@@ -1144,7 +1166,8 @@
 				"HCV_SCL",
 				"HCV_HDH",
 				"HCV_SOH",
-				"HCV_PL1"
+				"HCV_PL1",
+        "HCV_TAV"
 			],
 			"card_count": 950,
 			"filename": "hcv.svg"
