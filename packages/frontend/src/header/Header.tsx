@@ -19,8 +19,9 @@ export const Header = () => {
         <StyledHeading size="medium">{" > it's hellfall"}</StyledHeading>
         <NavRow>
           <Navigation>
-            <Link to={'/'}>search</Link>, <Link to={'/advanced'}>advanced</Link>,{' '}
-            <Link to={'/random'}>random</Link>, <Link to={'/draft'}>draft</Link>,{' '}
+            <Link to={'/'}>home</Link>, <Link to={'/search'}>search</Link>,{' '}
+            <Link to={'/advanced'}>advanced</Link>, <Link to={'/random'}>random</Link>,{' '}
+            <Link to={'/themes'}>themes</Link>, <Link to={'/draft'}>draft</Link>,{' '}
             <Link to={'/deck-builder'}>deck/cube builder</Link>,{' '}
             <Link to={'/hellscubes'}>cube resources</Link>,{' '}
             <Link to={'https://discord.com/channels/631288872814247966/1237418389480407061'}>
@@ -40,6 +41,9 @@ export const Header = () => {
                 {user.username}
                 {/* <Link to="/settings">{user.username}</Link> */}
               </span>
+              <>
+                , <Link to="/front-page/submit">front page</Link>
+              </>
               {(user.isAdmin || user.isContributor) && (
                 <>
                   , <Link to="/cards/new">add card</Link>
@@ -48,6 +52,11 @@ export const Header = () => {
               {(user.isAdmin || user.isContributor || user.canSyncCatalog) && (
                 <>
                   , <Link to="/review">changes</Link>
+                </>
+              )}
+              {user.isAdmin && (
+                <>
+                  , <Link to="/front-page/admin">fp admin</Link>
                 </>
               )}
               , <a href={logoutUrl}>logout</a>

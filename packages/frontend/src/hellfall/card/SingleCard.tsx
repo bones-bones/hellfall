@@ -63,7 +63,7 @@ export const SingleCard = () => {
                     {query == '*' ? (
                       'all of Hellscube'
                     ) : (
-                      <Link to={`/?q=${query}`}>{resultSet.length} cards</Link>
+                      <Link to={`/search?q=${query}`}>{resultSet.length} cards</Link>
                     )}
                   </strong>
                   {query != '*' && ` ${summary}`}.{' '}

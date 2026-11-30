@@ -22,6 +22,7 @@ export const GridEntry = ({
   onClick,
   onClickTitle,
   imgLinkUrl,
+  compact,
 }: {
   url: string;
   id: string;
@@ -31,6 +32,7 @@ export const GridEntry = ({
   onClick: React.MouseEventHandler<HTMLImageElement>;
   onClickTitle?: React.MouseEventHandler<HTMLImageElement>;
   imgLinkUrl?: string;
+  compact?: boolean;
 }) => {
   const linkUrl = `/card/${encodeURIComponent(id)}`;
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -53,7 +55,7 @@ export const GridEntry = ({
   };
 
   return (
-    <Container key={id}>
+    <Container key={id} data-compact={compact ? 'true' : 'false'}>
       {onClickTitle && (
         <StyledTitleLink
           key={id + '-title'}
@@ -72,6 +74,7 @@ export const GridEntry = ({
         onClick={e => handleClick(e)}
         title={plainText ?? name}
         data-image-loaded={imageLoaded}
+        data-compact={compact ? 'true' : 'false'}
       >
         <StyledImage
           key={id + '-image'}
@@ -207,6 +210,7 @@ const StyledImage = createStenciledImg<ImageProps>(imageStencil, 'StyledImage');
 
 export interface ImageLinkProps extends LinkProps {
   'data-image-loaded'?: boolean;
+  'data-compact'?: 'true' | 'false';
 }
 
 const containerStyles = createStyles({
@@ -220,6 +224,10 @@ const containerStyles = createStyles({
   height: '340px',
   display: 'inline-block',
   position: 'relative',
+  '&[data-compact="true"]': {
+    height: 'auto',
+    margin: '0',
+  },
 });
 const Container = createStyledDiv(containerStyles, 'Container');
 
@@ -240,6 +248,11 @@ const imageLinkStencil = createStencil({
         height: '340px',
         width: '243px',
         display: 'block',
+      },
+    },
+    'data-compact': {
+      true: {
+        width: '100%',
       },
     },
   },
