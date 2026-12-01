@@ -1422,6 +1422,16 @@
       ]
     },
     {
+      "filename": "mono/effects/giftB.png",
+      "symbol": "giftB",
+      "english": "one black mana or a gift for your opponent",
+      "represents_mana": true,
+      "mana_value": 1,
+      "colors": [
+        "B"
+      ]
+    },
+    {
       "filename": "mono/effects/Bitcoin.svg",
       "symbol": "Bitcoin",
       "english": "one black mana that can be used to buy a drug token instead of spent",
