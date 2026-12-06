@@ -11,6 +11,7 @@ import { loginHandler } from './api/discord/login.ts';
 import { callbackHandler } from './api/discord/callback.ts';
 import { doneHandler } from './api/discord/done.ts';
 import { cardTagsHandler } from './api/cardTags.ts';
+import { cardRulingsHandler } from './api/cardRulings.ts';
 import { searchHandler } from './api/search.ts';
 import { changesetsHandler } from './api/changesets.ts';
 import { frontPagesHandler } from './api/frontPages.ts';
@@ -95,6 +96,14 @@ function parseCardTagsPath(
   return { cardId, tag, audit: false };
 }
 
+function parseCardRulingsPath(path: string): string | null {
+  if (!path.startsWith(CARD_API_PREFIX)) return null;
+  const rest = path.slice(CARD_API_PREFIX.length);
+  const parts = rest.split('/').filter(Boolean);
+  if (parts.length !== 2 || parts[1] !== 'rulings') return null;
+  return parts[0];
+}
+
 function parseQuery(search: string | null): Record<string, string | string[]> {
   if (!search) return {};
   const params = new URLSearchParams(search);
@@ -164,6 +173,12 @@ createServer(async (incoming: IncomingMessage, res: ServerResponse) => {
         // cardTagsParams.tag,
         cardTagsParams.audit
       );
+      return;
+    }
+
+    const cardRulingsId = parseCardRulingsPath(path);
+    if (cardRulingsId) {
+      await cardRulingsHandler(req, res as HandlerResponse, cardRulingsId);
       return;
     }
 
