@@ -31,7 +31,9 @@ export const Syntax = () => {
           Hellfall's syntax is heavily based on that of Scryfall, so please see{' '}
           <Link to={'https://scryfall.com/docs/syntax'}>the scryfall syntax docs</Link> for a lot of
           this. This page documents the syntax that Hellfall uses that differs from that of
-          scryfall.
+          scryfall. For the HTTP search API, see{' '}
+          <a href="https://api.hellfall.skeleton.club/docs">api.hellfall.skeleton.club/docs</a>{' '}
+          (legacy host: <a href="https://api.skeleton.club/docs">api.skeleton.club/docs</a>).
         </div>
         <h2>Colors</h2>
         <div>

@@ -28,11 +28,14 @@ import { loadCardsHandler } from './api/loadCards.ts';
 import { warmCatalogCache, seedCatalogCacheGzip } from './lib/catalogCache.ts';
 import { postcardHandler } from './api/postcard/index.ts';
 import { replaceImageHandler } from './api/replaceImage.ts';
+import { publicApiDocsHandler } from './api/publicApiDocs.ts';
 
 const PORT = Number(process.env.PORT) || 3003;
 
 const routes: Record<string, (req: HandlerRequest, res: HandlerResponse) => void | Promise<void>> =
   {
+    '/docs': (req, res) => publicApiDocsHandler(req, res, false),
+    '/docs.md': (req, res) => publicApiDocsHandler(req, res, true),
     '/api/me': meHandler,
     '/api/logout': logoutHandler,
     '/api/tag': tagHandler,

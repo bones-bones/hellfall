@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useAuth } from '../auth';
+import { getAuthApiUrl, useAuth } from '../auth';
 import { useUrlSync } from '../hellfall/hooks/useUrlSync';
 import { createStyles } from '@workday/canvas-kit-styling';
 import {
@@ -9,9 +9,18 @@ import {
   createStyledSpan,
 } from '../styling';
 
+/** Canonical public API host; fall back when REACT_APP_AUTH_API_URL is unset (local). */
+const DEFAULT_PUBLIC_API_BASE = 'https://api.hellfall.skeleton.club';
+
+function getPublicApiDocsUrl(): string {
+  const base = (getAuthApiUrl() || DEFAULT_PUBLIC_API_BASE).replace(/\/$/, '');
+  return `${base}/docs`;
+}
+
 export const Header = () => {
   useUrlSync();
   const { user, logoutUrl, loginUrl } = useAuth();
+  const apiDocsUrl = getPublicApiDocsUrl();
 
   return (
     <>
@@ -28,7 +37,8 @@ export const Header = () => {
             </Link>
             , <Link to={'/decks'}>constructed</Link>, <Link to={'/Watchwolfwar'}>WatchWolfWar</Link>
             , <Link to={'https://discord.gg/EWFcAnVdkX'}>discord</Link>,{' '}
-            <Link to={'https://www.reddit.com/r/HellsCube/'}>reddit</Link>
+            <Link to={'https://www.reddit.com/r/HellsCube/'}>reddit</Link>,{' '}
+            <a href={apiDocsUrl}>api</a>
           </Navigation>
           {!user ? (
             <AuthBlock>

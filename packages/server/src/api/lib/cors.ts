@@ -3,6 +3,7 @@ import { env } from './env.ts';
 
 const HARDCODED_CORS_ORIGINS = new Set<string>([
   'https://hellfall.skeleton.club',
+  'https://api.hellfall.skeleton.club',
   'https://api.skeleton.club',
 ]);
 

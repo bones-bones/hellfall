@@ -30,6 +30,7 @@ RUN npm install @google-cloud/firestore@7 @google-cloud/storage@7.22 dotenv@16 @
 
 COPY --from=builder /app/packages/server/dist/server.mjs ./
 COPY --from=builder /app/packages/shared/src/data/*.json /app/data/
+COPY docs/api.md /app/docs/api.md
 
 EXPOSE 8080
 CMD ["node", "server.mjs"]

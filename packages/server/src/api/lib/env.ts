@@ -32,7 +32,7 @@ export const env = {
   get COOKIE_NAME(): string {
     return process.env.COOKIE_NAME || 'hellfall_session';
   },
-  /** Optional: e.g. .skeleton.club so cookie works across subdomains (skeleton.club + api.skeleton.club). */
+  /** Optional: e.g. .skeleton.club so cookie works across subdomains (hellfall + api.hellfall / api). */
   get COOKIE_DOMAIN(): string | undefined {
     const v = process.env.COOKIE_DOMAIN;
     return v === '' ? undefined : v;

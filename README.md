@@ -10,7 +10,9 @@ Core hellfall application
 
 ## [server](./packages/server/)
 
-Serverless Discord OAuth login. Deploy to Cloud Run (or similar); set `REACT_APP_AUTH_API_URL` in the main app to show “Login with Discord” in the header.
+Discord OAuth, catalog, and search API. Deploy to Cloud Run; set `REACT_APP_AUTH_API_URL` in the main app for login and `/api/*`.
+
+**Public API docs:** [`docs/api.md`](./docs/api.md) — canonical host `https://api.hellfall.skeleton.club` (legacy `https://api.skeleton.club` until DNS cutover). Also served at `GET /docs` on the API service.
 
 ## [shared](./packages/shared/)
 
