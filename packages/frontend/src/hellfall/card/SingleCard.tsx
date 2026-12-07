@@ -4,7 +4,7 @@ import { HellfallCard } from './HellfallCard.tsx';
 
 import { useEffect } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
-import { useUpdateURL } from '../hooks/useUrlSync.ts';
+import { useUpdateURL, useUrlSync } from '../hooks/useUrlSync.ts';
 import { useSearchResults } from '../hooks/useSearchResults.ts';
 import { invalidAtom, queryAtom, summaryAtom } from '../atoms/searchAtoms.ts';
 import { SearchBar } from '../search-controls/SearchBar.tsx';
@@ -25,6 +25,7 @@ export const SingleCard = () => {
 
   const { resultSet } = useSearchResults(true);
 
+  useUrlSync();
   useUpdateURL(true);
   useEffect(() => {
     if (!entryToRender) {

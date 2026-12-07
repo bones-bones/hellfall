@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth';
-import { useUrlSync } from '../hellfall/hooks/useUrlSync';
 import { createStyles } from '@workday/canvas-kit-styling';
 import {
   createStyledDiv,
@@ -10,7 +9,6 @@ import {
 } from '../styling';
 
 export const Header = () => {
-  useUrlSync();
   const { user, logoutUrl, loginUrl } = useAuth();
 
   return (

@@ -2,6 +2,7 @@ import { FieldValue, Firestore, Timestamp, type QuerySnapshot } from '@google-cl
 import {
   FRONT_PAGE_CARD_COUNT,
   FRONT_PAGE_THEME_MAX_LEN,
+  type FrontPageCardPreview,
   type FrontPageConfig,
   type FrontPageStatus,
   isValidV4UUID,
@@ -52,13 +53,41 @@ function toIso(value: unknown): string {
   return new Date(0).toISOString();
 }
 
+function frontPageCardImage(card: {
+  image?: string;
+  layout?: string;
+  card_faces?: Array<{ image?: string }>;
+}): string {
+  if (card.layout === 'meld_part' && card.card_faces?.[0]?.image) {
+    return card.card_faces[0].image;
+  }
+  return card.image ?? '';
+}
+
+function previewCards(cardIds: string[]): FrontPageCardPreview[] {
+  return cardIds.map(cardId => {
+    const card = cardMap.get(cardId);
+    if (!card) {
+      return { id: cardId, hcid: cardId, name: 'Unknown card', image: '' };
+    }
+    return {
+      id: card.id,
+      hcid: card.hcid,
+      name: card.name,
+      image: frontPageCardImage(card),
+    };
+  });
+}
+
 function serializeFrontPage(data: FrontPageDoc, id: string): FrontPageConfig {
+  const cardIds = Array.isArray(data.cardIds) ? data.cardIds : [];
   return {
     id,
     userId: data.userId,
     username: data.username,
     theme: data.theme,
-    cardIds: Array.isArray(data.cardIds) ? data.cardIds : [],
+    cardIds,
+    cards: previewCards(cardIds),
     status: data.status,
     createdAt: toIso(data.createdAt),
     updatedAt: toIso(data.updatedAt),
