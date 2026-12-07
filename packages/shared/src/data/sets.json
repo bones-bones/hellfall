@@ -952,12 +952,12 @@
     {
 			"object": "set",
 			"id": "a9052b75-d285-4a45-9aa1-11b6a4e8417d",
-			"code": "TAV",
-			"name": "Hell's Tavern and Grill",
+			"code": "BAR",
+			"name": "Hell's Bar and Grill",
 			"description": "Bar Cube: Description to  be added later. :)",
 			"set_type": "side",
 			"child_set_codes": [
-				"HCV_TAV"
+				"HCV_BAR"
 			]
 		},
 		{
@@ -974,9 +974,9 @@
     {
 			"object": "set",
 			"id": "24f85109-5f6e-410b-b149-fa84945b0b4b",
-			"code": "HCV_TAV",
-			"name": "Hellscube V(eto).TAV",
-			"description": "Cards vetoed or slotsed from TAV.",
+			"code": "HCV_BAR",
+			"name": "Hellscube V(eto).BAR",
+			"description": "Cards vetoed or slotsed from BAR.",
 			"set_type": "veto",
 			"parent_set_code": "HCV",
 			"card_count": 0
@@ -1095,8 +1095,8 @@
 			"object": "set",
 			"id": "0c2c44b3-d92d-4907-a121-0aa877b61ddc",
 			"code": "SCL_16",
-			"name": "Scube Lair Drop: ?",
-			"description": "?",
+			"name": "Scube Lair Drop: Hellscube 7 All-Stars",
+			"description": "Hellscube 7 All-Stars",
 			"set_type": "lair",
 			"parent_set_code": "SCL",
 			"card_count": 5

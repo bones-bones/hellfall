@@ -341,6 +341,7 @@ const costSubstitutes: [RegExp | string, string][] = [
   [/^([0134])\/\w+$/, '$1'],
   ['5/∞', '5'],
   ['∞/U', 'U'],
+  ['giftB', 'B'],
   ['Yellow/R', 'R'],
   ['Any', '1'],
   ['DevilT', '0'],
