@@ -1,11 +1,18 @@
-import { useAtomValue } from 'jotai';
 import { Link, useNavigate } from 'react-router-dom';
 import { createStyles } from '@workday/canvas-kit-styling';
-import type { FrontPageConfig } from '@hellfall/shared/utils';
+import type { FrontPageCardPreview, FrontPageConfig } from '@hellfall/shared/utils';
 import { createStyledDiv, createStyledHeading, createStyledSpan } from '../styling';
-import { cardsAtom } from '../hellfall/atoms/cardsAtom';
 import { GridEntry } from '../hellfall/display/GridEntry';
-import { cardImageUrl } from './cardDisplay';
+
+function previewForId(
+  frontPage: FrontPageConfig,
+  id: string,
+  index: number
+): FrontPageCardPreview | undefined {
+  const byIndex = frontPage.cards?.[index];
+  if (byIndex && byIndex.id === id) return byIndex;
+  return frontPage.cards?.find(card => card.id === id);
+}
 
 export function FrontPageCards({
   frontPage,
@@ -17,7 +24,6 @@ export function FrontPageCards({
   /** When false, hide the theme title so visitors can guess. Cards stay visible. */
   showTheme?: boolean;
 }) {
-  const cards = useAtomValue(cardsAtom);
   const navigate = useNavigate();
 
   return (
@@ -30,12 +36,14 @@ export function FrontPageCards({
         {frontPage.shownOn ? <> · {frontPage.shownOn}</> : null}
       </Meta>
       <Grid data-compact={compact ? 'true' : 'false'}>
-        {frontPage.cardIds.map(id => {
-          const card = cards.get(id);
-          if (!card) {
+        {frontPage.cardIds.map((id, index) => {
+          const card = previewForId(frontPage, id, index);
+          if (!card || !card.image) {
             return (
               <Missing key={id}>
-                <Link to={`/card/${encodeURIComponent(id)}`}>Unknown card</Link>
+                <Link to={`/card/${encodeURIComponent(card?.hcid || id)}`}>
+                  {card?.name || 'Unknown card'}
+                </Link>
               </Missing>
             );
           }
@@ -44,7 +52,7 @@ export function FrontPageCards({
               key={id}
               id={card.hcid}
               name={card.name}
-              url={cardImageUrl(card)}
+              url={card.image}
               compact={compact}
               onClick={() => {
                 navigate(`/card/${encodeURIComponent(card.hcid)}`);

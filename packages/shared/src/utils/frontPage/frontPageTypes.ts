@@ -1,5 +1,13 @@
 export type FrontPageStatus = 'queued' | 'shown' | 'removed';
 
+/** Lightweight card display fields for front-page tiles (avoids full catalog on home). */
+export interface FrontPageCardPreview {
+  id: string;
+  hcid: string;
+  name: string;
+  image: string;
+}
+
 /** User-submitted daily front page (theme + 6 cards). */
 export interface FrontPageConfig {
   id: string;
@@ -8,6 +16,8 @@ export interface FrontPageConfig {
   theme: string;
   /** Exactly 6 card print UUIDs. */
   cardIds: string[];
+  /** Display metadata for `cardIds`, same order when present. */
+  cards?: FrontPageCardPreview[];
   status: FrontPageStatus;
   /** ISO string when returned from the API. */
   createdAt: string;
