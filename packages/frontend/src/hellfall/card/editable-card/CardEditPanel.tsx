@@ -36,6 +36,7 @@ import {
   sumFaceColors,
 } from './cardEditFields.ts';
 import { useSyncPendingChangesets } from '../../hooks/usePendingChangesets.ts';
+import { PillSearch } from '../../advanced/index.ts';
 import { EditFormState, FieldConfig, FieldConfigGroup, groupFieldConfigs } from './types.ts';
 import { addPendingFace } from './faces/addPendingFace.ts';
 import { FACE_FIELD_CONFIGS } from './constants.ts';
@@ -528,6 +529,40 @@ function FieldGroup({
   );
 }
 
+function SemicolonListEditor({
+  id,
+  possibleValues,
+  value,
+  changed,
+  invalid,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  possibleValues?: readonly string[];
+  value: string;
+  changed: boolean;
+  invalid: boolean;
+  disabled?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const selected = useMemo(() => semiSplit(value), [value]);
+
+  return (
+    <PillSearch
+      id={id}
+      hideLabel
+      fullWidth
+      possibleValues={possibleValues}
+      values={selected}
+      disabled={disabled}
+      changed={changed}
+      invalid={invalid}
+      onChange={next => onChange(next.join(';'))}
+    />
+  );
+}
+
 function MultiEnumEditor({
   id,
   options,
@@ -768,6 +803,16 @@ function FieldEditor({
               </option>
             ))}
           </StyledSelect>
+        ) : config.type === 'semicolon-list' ? (
+          <SemicolonListEditor
+            id={fieldId}
+            possibleValues={config.possibleValues}
+            value={value}
+            changed={changed}
+            invalid={invalid}
+            disabled={isReadOnly}
+            onChange={onChange}
+          />
         ) : config.type === 'multi-enum' && config.enumValues ? (
           <MultiEnumEditor
             id={fieldId}

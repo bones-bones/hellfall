@@ -1,8 +1,6 @@
-import { ChangeEvent, useEffect, useRef, useState } from 'react';
-import { useMultiSelectModel } from '@workday/canvas-kit-preview-react';
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { TextInput, FormField, Pill } from '@workday/canvas-kit-react';
 import { createStencil, createStyles } from '@workday/canvas-kit-styling';
-import { listsAreEqual } from '@hellfall/shared/utils';
 import {
   createStenciledButtonDiv,
   createStyledDiv,
@@ -11,20 +9,40 @@ import {
 } from '../../styling';
 
 type Props = {
-  possibleValues?: string[];
-  values: string[];
-  label: string;
+  possibleValues?: readonly string[];
+  values: readonly string[];
+  label?: string;
+  id?: string;
+  disabled?: boolean;
+  hideLabel?: boolean;
+  fullWidth?: boolean;
+  changed?: boolean;
+  invalid?: boolean;
   onChange: (value: string[]) => void;
 };
 
-export const PillSearch = ({ possibleValues = [], values, label, onChange }: Props) => {
-  const [menuItems, setMenuItems] = useState(possibleValues);
-  const [selectedValues, setSelectedValues] = useState(values);
+export const PillSearch = ({
+  possibleValues = [],
+  values,
+  label,
+  id,
+  disabled,
+  hideLabel,
+  fullWidth,
+  changed,
+  invalid,
+  onChange,
+}: Props) => {
+  const nonEmptyPossibleValues = useMemo(
+    () => possibleValues.filter(Boolean),
+    [possibleValues]
+  );
+  const [menuItems, setMenuItems] = useState<string[]>(nonEmptyPossibleValues);
+  const [selectedValues, setSelectedValues] = useState<readonly string[]>(values);
   const [searchValue, setSearchValue] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
   const [focusedIndex, setFocusedIndex] = useState<number | undefined>();
   const [isOpen, setIsOpen] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
@@ -58,77 +76,63 @@ export const PillSearch = ({ possibleValues = [], values, label, onChange }: Pro
     setSelectedValues(values);
   }, [values]);
 
-  const model = useMultiSelectModel({
-    items: possibleValues,
-    initialSelectedIds: values,
-  });
-
   useEffect(() => {
-    onChange(selectedValues);
-  }, [selectedValues]);
-
-  const getSelectedArray = (): string[] => {
-    const selected = model.state.selectedIds;
-    if (selected === 'all') {
-      return possibleValues;
+    if (!searchValue) {
+      setMenuItems(nonEmptyPossibleValues);
     }
-    return selected || [];
-  };
-
-  useEffect(() => {
-    const newSelected = getSelectedArray();
-    if (!listsAreEqual(selectedValues, newSelected)) {
-      setSelectedValues(newSelected);
-    }
-  }, [model.state.selectedIds, possibleValues]);
+  }, [nonEmptyPossibleValues, searchValue]);
 
   const filter = (event: ChangeEvent<HTMLInputElement>) => {
     // Doing this here instead of in useEffect loop for performance reasons
     const value = event.target.value;
     setSearchValue(value);
     const filteredValues = [
-      ...possibleValues
+      ...nonEmptyPossibleValues
         .filter(entry => entry.toLowerCase().includes(value.toLowerCase()))
         .filter(entry => !selectedValues.includes(entry)),
     ].filter(Boolean);
 
-    setMenuItems(filteredValues.length ? filteredValues : [value]);
+    setMenuItems(filteredValues.length ? filteredValues : value.trim() ? [value.trim()] : []);
     setIsOpen(true);
     setFocusedIndex(undefined);
   };
 
   const addSelection = (value: string) => {
-    if (value && !selectedValues.includes(value)) {
-      const newSelected = [...selectedValues, value];
+    if (disabled) return;
+    const trimmed = value.trim();
+    if (trimmed && !selectedValues.includes(trimmed)) {
+      const newSelected = [...selectedValues, trimmed];
       setSelectedValues(newSelected);
-      model.events.setSelectedIds(newSelected);
+      onChange(newSelected);
     }
     setSearchValue('');
-    setMenuItems(possibleValues);
+    setMenuItems(nonEmptyPossibleValues);
     setIsOpen(false);
     setFocusedIndex(undefined);
-    inputRef.current?.focus();
+    searchRef.current?.focus();
   };
 
   const removeSelection = (item: string) => {
+    if (disabled) return;
     const newSelected = selectedValues.filter(val => val !== item);
     setSelectedValues(newSelected);
-    model.events.setSelectedIds(newSelected);
+    onChange(newSelected);
 
     // Refresh menu items when removing
-    const filtered = possibleValues
+    const filtered = nonEmptyPossibleValues
       .filter(entry => entry.toLowerCase().includes(searchValue.toLowerCase()))
       .filter(entry => !newSelected.includes(entry));
-    setMenuItems(filtered.length ? filtered : [searchValue]);
+    setMenuItems(filtered.length ? filtered : searchValue.trim() ? [searchValue.trim()] : []);
   };
   const clearAll = () => {
+    if (disabled) return;
     setSelectedValues([]);
     setSearchValue('');
-    setMenuItems(possibleValues);
-    model.events.setSelectedIds([]);
+    setMenuItems(nonEmptyPossibleValues);
+    onChange([]);
     setIsOpen(false);
     setFocusedIndex(undefined);
-    inputRef.current?.focus();
+    searchRef.current?.focus();
   };
   const filteredItems = selectedValues.length
     ? menuItems.filter(entry => !selectedValues.includes(entry))
@@ -169,27 +173,47 @@ export const PillSearch = ({ possibleValues = [], values, label, onChange }: Pro
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  return (
-    <FormField cs={formFieldStyles}>
-      <FormField.Label>{label}</FormField.Label>
-      <div ref={containerRef} style={{ position: 'relative' }}>
+  const inputStyle = useMemo(
+    () => ({
+      ...(fullWidth ? { width: '100%' } : {}),
+      ...(changed
+        ? { borderColor: '#888', backgroundColor: '#ffe' }
+        : invalid
+        ? { borderColor: '#c00' }
+        : {}),
+    }),
+    [fullWidth, changed, invalid]
+  );
+
+  const content = (
+    <>
+      <div ref={containerRef} style={{ position: 'relative', width: fullWidth ? '100%' : undefined }}>
         <TextInput
+          id={id}
           className={textInputStyles}
+          style={inputStyle}
           ref={searchRef}
+          disabled={disabled}
           onFocus={() => {
-            // setFocusedIndex(undefined);
-            setIsOpen(true);
+            if (!disabled) {
+              setIsOpen(true);
+            }
           }}
           onChange={filter}
           value={searchValue}
           onKeyDown={handleKeyDown}
         />
-        {isOpen && (filteredItems.length || searchValue) && (
-          <DropdownContainer ref={dropdownRef}>
+        {isOpen && !disabled && (filteredItems.length > 0 || Boolean(searchValue.trim())) && (
+          <DropdownContainer
+            ref={dropdownRef}
+            style={fullWidth ? { width: '100%' } : undefined}
+          >
             {filteredItems.map((item, index) => {
               return (
                 <DropdownItem
                   key={item}
+                  type="button"
+                  style={fullWidth ? { width: '100%' } : undefined}
                   onClick={() => addSelection(item)}
                   ref={el => {
                     if (el) {
@@ -212,14 +236,15 @@ export const PillSearch = ({ possibleValues = [], values, label, onChange }: Pro
       <PillContainer>
         {selectedValues.map(entry => {
           return (
-            <Pill key={entry} variant="removable">
+            <Pill key={entry} variant={disabled ? 'readOnly' : 'removable'}>
               <Pill.Label color={entry.startsWith('!') ? 'RED' : 'GREEN'}>{entry}</Pill.Label>
-              <Pill.IconButton onClick={() => removeSelection(entry)} />
+              {!disabled && <Pill.IconButton onClick={() => removeSelection(entry)} />}
             </Pill>
           );
         })}
-        {selectedValues.length > 0 && (
+        {!disabled && selectedValues.length > 0 && (
           <ClearButton
+            type="button"
             onClick={() => {
               clearAll();
             }}
@@ -228,6 +253,17 @@ export const PillSearch = ({ possibleValues = [], values, label, onChange }: Pro
           </ClearButton>
         )}
       </PillContainer>
+    </>
+  );
+
+  if (hideLabel) {
+    return content;
+  }
+
+  return (
+    <FormField cs={formFieldStyles}>
+      {label && <FormField.Label>{label}</FormField.Label>}
+      {content}
     </FormField>
   );
 };
