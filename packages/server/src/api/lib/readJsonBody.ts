@@ -9,8 +9,8 @@ export class BodyTooLargeError extends Error {
 
 /** Default JSON body cap (1 MiB). Image endpoints pass a higher limit. */
 export const DEFAULT_JSON_BODY_LIMIT = 1 * 1024 * 1024;
-/** Base64 image payloads (postcard / replace-image). */
-export const IMAGE_JSON_BODY_LIMIT = 8 * 1024 * 1024;
+/** Base64 image payloads (postcard / replace-image) — 14 MiB fits ~10 MiB raw images after base64 overhead. */
+export const IMAGE_JSON_BODY_LIMIT = 14 * 1024 * 1024;
 
 /**
  * Read and parse a JSON request body with a hard size limit to avoid OOM.
