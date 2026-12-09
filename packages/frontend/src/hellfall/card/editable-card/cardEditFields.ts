@@ -55,6 +55,7 @@ export const ROOT_FIELD_ENTRIES: FieldConfigEntry[] = [
   { key: 'name', label: 'Name', type: 'string' },
   { key: 'set', label: 'Set', type: 'string' },
   { key: 'accepted_order', label: 'Accepted #', type: 'string' },
+  { key: 'collector_number', label: 'Collector #', type: 'string' },
   { key: 'mana_value', label: 'Mana Value', type: 'number' },
   {
     key: 'colors',
@@ -76,6 +77,13 @@ export const ROOT_FIELD_ENTRIES: FieldConfigEntry[] = [
   { key: 'rulings', label: 'Rulings', type: 'textarea' },
 
   { section: 'Optional', collapsed: true },
+  {
+    key: 'oracle_id',
+    label: 'Oracle ID',
+    type: 'string',
+    required: true,
+    explanation: 'UUID shared across all printings of the same card.',
+  },
   { key: 'flavor_name', label: 'Flavor Name', type: 'string' },
   { key: 'export_name', label: 'Export Name', type: 'string' },
   { key: 'rarity', label: 'Rarity', type: 'enum', enumValues: Object.values(HCRarity) },
