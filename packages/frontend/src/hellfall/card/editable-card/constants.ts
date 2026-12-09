@@ -3,10 +3,12 @@ import {
   HCColor,
   HCFinish,
   HCFrame,
+  HCFrameEffect,
   HCImageStatus,
   HCCard,
   HCLayout,
 } from '@hellfall/shared/types';
+import { typesData } from '@hellfall/shared/data';
 import { semiSplit, toFaces } from '@hellfall/shared/utils';
 import type { FieldConfig, FieldConfigEntry } from './types';
 import { getFieldConfigs } from './types';
@@ -54,10 +56,20 @@ export const FACE_FIELD_CONFIGS: FieldConfigEntry[] = [
     key: 'supertypes',
     label: 'Supertypes',
     type: 'semicolon-list',
-    explanation: '; seperated list',
+    possibleValues: typesData.data,
   },
-  { key: 'types', label: 'Types', type: 'semicolon-list', explanation: '; seperated list' },
-  { key: 'subtypes', label: 'Subtypes', type: 'semicolon-list', explanation: '; seperated list' },
+  {
+    key: 'types',
+    label: 'Types',
+    type: 'semicolon-list',
+    possibleValues: typesData.data,
+  },
+  {
+    key: 'subtypes',
+    label: 'Subtypes',
+    type: 'semicolon-list',
+    possibleValues: typesData.data,
+  },
   { key: 'oracle_text', label: 'Oracle Text', type: 'textarea' },
   { key: 'flavor_text', label: 'Flavor Text', type: 'textarea' },
   { key: 'power', label: 'Power', type: 'string' },
@@ -117,7 +129,12 @@ export const FACE_FIELD_CONFIGS: FieldConfigEntry[] = [
     enumValues: Object.values(HCBorderColor),
   },
   { key: 'frame', label: 'Frame', type: 'enum', enumValues: Object.values(HCFrame) },
-  { key: 'frame_effects', label: 'Frame Effects', type: 'semicolon-list' },
+  {
+    key: 'frame_effects',
+    label: 'Frame Effects',
+    type: 'semicolon-list',
+    possibleValues: Object.values(HCFrameEffect),
+  },
   { key: 'watermark', label: 'Watermark', type: 'string' },
   { key: 'compress_face', label: 'Compress Face', type: 'boolean' },
   {

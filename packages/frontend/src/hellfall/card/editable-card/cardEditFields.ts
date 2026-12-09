@@ -6,6 +6,7 @@ import {
   HCColors,
   HCFinish,
   HCFrame,
+  HCFrameEffect,
   HCImageStatus,
   HCKind,
   HCLayout,
@@ -19,6 +20,7 @@ import {
   relatedComponent,
   relatedComponentList,
 } from '@hellfall/shared/types';
+import { artistsData, creatorsData, keywordsData } from '@hellfall/shared/data';
 import {
   anyChange,
   applyChanges,
@@ -66,8 +68,18 @@ export const ROOT_FIELD_ENTRIES: FieldConfigEntry[] = [
     explanation: 'Sum of side colors (edit colors on each face).',
   },
   { key: 'image', label: 'Image URL', type: 'string', readOnly: true },
-  { key: 'creators', label: 'Creators', type: 'semicolon-list' },
-  { key: 'artists', label: 'Artists', type: 'semicolon-list' },
+  {
+    key: 'creators',
+    label: 'Creators',
+    type: 'semicolon-list',
+    possibleValues: creatorsData.data,
+  },
+  {
+    key: 'artists',
+    label: 'Artists',
+    type: 'semicolon-list',
+    possibleValues: artistsData.data,
+  },
   {
     key: 'legalities',
     label: 'Legality',
@@ -132,8 +144,18 @@ export const ROOT_FIELD_ENTRIES: FieldConfigEntry[] = [
     enumValues: Object.values(HCBorderColor),
   },
   { key: 'frame', label: 'Frame', type: 'enum', enumValues: Object.values(HCFrame) },
-  { key: 'frame_effects', label: 'Frame Effects', type: 'semicolon-list' },
-  { key: 'keywords', label: 'Keywords', type: 'semicolon-list' },
+  {
+    key: 'frame_effects',
+    label: 'Frame Effects',
+    type: 'semicolon-list',
+    possibleValues: Object.values(HCFrameEffect),
+  },
+  {
+    key: 'keywords',
+    label: 'Keywords',
+    type: 'semicolon-list',
+    possibleValues: keywordsData.data,
+  },
   { key: 'not_directly_draftable', label: 'Not Directly Draftable', type: 'boolean' },
   { key: 'has_draft_partners', label: 'Has Draft Partners', type: 'boolean' },
 ];
