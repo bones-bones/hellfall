@@ -22,7 +22,8 @@ import { HCSearchColors } from '@hellfall/shared/types';
 import { looseOpList, looseOpType } from '@hellfall/shared/filters';
 import { ControlBar } from '../search-controls/ControlBar.tsx';
 import { backendToDisplaySetCode, extraSetList, normalizeText } from '@hellfall/shared/utils';
-import { creatorsData, pipsData, tagsData, typesData } from '@hellfall/shared/data';
+import { creatorsData, pipsData, tagsData } from '@hellfall/shared/data';
+import { SEARCH_TYPE_OPTIONS } from '../typeOptions';
 import { createStyles } from '@workday/canvas-kit-styling';
 import {
   createStyledDiv,
@@ -332,7 +333,7 @@ export const AdvancedSearch = () => {
           />
           <PillSearch
             label={'Type'}
-            possibleValues={typesData.data}
+            possibleValues={SEARCH_TYPE_OPTIONS}
             values={typeSearch}
             onChange={setTypeSearch}
           />
