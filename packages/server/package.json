@@ -12,8 +12,8 @@
     "test": "tsx --test src/lib/imageGcs.test.ts src/lib/catalogStreamExport.test.ts src/api/postcard/acceptedOrder.test.ts src/api/lib/safeRedirect.test.ts src/api/postcard/hcid.test.ts"
   },
   "dependencies": {
-    "@google-cloud/firestore": "^7.1.0",
-    "@google-cloud/storage": "^7.22.0",
+    "@google-cloud/firestore": "^9.4.1",
+    "@google-cloud/storage": "^9.0.0",
     "@hellfall/shared": "^1.0.0",
     "dotenv": "^16.4.5",
     "jose": "^5.2.0"
