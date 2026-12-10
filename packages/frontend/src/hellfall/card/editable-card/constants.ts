@@ -146,3 +146,18 @@ export const FACE_FIELD_CONFIGS: FieldConfigEntry[] = [
 ];
 
 export const FACE_FIELDS = getFieldConfigs(FACE_FIELD_CONFIGS);
+
+export const IMAGE_URL_KEYS = new Set([
+  'image',
+  'still_image',
+  'rotated_image',
+  'print_image',
+  'still_print_image',
+  'rotated_print_image',
+] as const);
+
+export type ImageUrlKey = typeof IMAGE_URL_KEYS extends Set<infer T> ? T : never;
+
+export function isImageUrlKey(key: string): key is ImageUrlKey {
+  return IMAGE_URL_KEYS.has(key as ImageUrlKey);
+}
