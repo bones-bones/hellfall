@@ -9,6 +9,7 @@ import {
   HCLayout,
 } from '@hellfall/shared/types';
 import { typesData } from '@hellfall/shared/data';
+import { SUPERTYPE_OPTIONS, TYPE_OPTIONS } from '../../typeOptions';
 import { semiSplit, toFaces } from '@hellfall/shared/utils';
 import type { FieldConfig, FieldConfigEntry } from './types';
 import { getFieldConfigs } from './types';
@@ -56,13 +57,13 @@ export const FACE_FIELD_CONFIGS: FieldConfigEntry[] = [
     key: 'supertypes',
     label: 'Supertypes',
     type: 'semicolon-list',
-    possibleValues: typesData.data,
+    possibleValues: SUPERTYPE_OPTIONS,
   },
   {
     key: 'types',
     label: 'Types',
     type: 'semicolon-list',
-    possibleValues: typesData.data,
+    possibleValues: TYPE_OPTIONS,
   },
   {
     key: 'subtypes',
