@@ -50,6 +50,21 @@ function searchCatalog(cards: CardMap, query: string, excludeIds: Set<string>): 
   return results;
 }
 
+const isValidPartCount = (value: string): boolean => {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  return trimmed === parseInt(trimmed, 10).toString();
+};
+
+const withUpdatedCount = (part: HCRelatedCard, rawValue: string): HCRelatedCard => {
+  const trimmed = rawValue.trim();
+  if (trimmed) {
+    return { ...part, count: trimmed };
+  }
+  const { count: _, ...rest } = part;
+  return rest;
+};
+
 export function RelatedPartsEditor({
   card,
   parts,
@@ -64,6 +79,7 @@ export function RelatedPartsEditor({
   const cards = useAtomValue(cardsAtom);
   const [query, setQuery] = useState('');
   const [component, setComponent] = useState<relatedComponent>(() => defaultRelatedComponent(card));
+  const [count, setCount] = useState('');
   const [pickedId, setPickedId] = useState<string | null>(null);
 
   const existingIds = useMemo(() => new Set(parts.map(p => p.id)), [parts]);
@@ -85,10 +101,11 @@ export function RelatedPartsEditor({
       (pickedId ? cards.get(pickedId) : undefined) ??
       matches[0] ??
       cards.getFromName(fixName(query.trim()));
-    if (!target || existingIds.has(target.id)) return;
+    if (!target || existingIds.has(target.id) || !isValidPartCount(count)) return;
     const nextComponent = target.id === card.id ? 'self' : component;
-    onChange([...parts, relatedPartFromCard(target, nextComponent)]);
+    onChange([...parts, relatedPartFromCard(target, nextComponent, count)]);
     setQuery('');
+    setCount('');
     setPickedId(null);
     if (nextComponent === 'self') {
       setComponent(defaultRelatedComponent(card));
@@ -99,11 +116,16 @@ export function RelatedPartsEditor({
     onChange(parts.map(part => (part.id === id ? { ...part, component: next } : part)));
   };
 
+  const setPartCount = (id: string, next: string) => {
+    onChange(parts.map(part => (part.id === id ? withUpdatedCount(part, next) : part)));
+  };
+
   const namedMatch = cards.getFromName(fixName(query.trim()));
   const canAdd = Boolean(
-    (pickedId && cards.get(pickedId) && !existingIds.has(pickedId)) ||
-      matches[0] ||
-      (namedMatch && !existingIds.has(namedMatch.id))
+    isValidPartCount(count) &&
+      ((pickedId && cards.get(pickedId) && !existingIds.has(pickedId)) ||
+        matches[0] ||
+        (namedMatch && !existingIds.has(namedMatch.id)))
   );
 
   return (
@@ -130,9 +152,18 @@ export function RelatedPartsEditor({
                   </PartName>
                   <PartMeta>
                     {part.set} #{part.collector_number} · {part.component}
+                    {part.count ? ` · ×${part.count}` : ''}
                   </PartMeta>
                 </PartInfo>
                 <PartControls>
+                  <CountInput
+                    aria-label={`Count for ${part.name}`}
+                    value={part.count ?? ''}
+                    placeholder="1"
+                    title="Count (integer)"
+                    data-invalid={!isValidPartCount(part.count ?? '') || undefined}
+                    onChange={e => setPartCount(part.id, e.target.value)}
+                  />
                   <StyledSelect
                     aria-label={`Component for ${part.name}`}
                     value={part.component}
@@ -215,6 +246,17 @@ export function RelatedPartsEditor({
               ))}
             </StyledSelect>
           </ComponentField>
+          <CountField>
+            <Label htmlFor="related-part-count">Count</Label>
+            <CountInput
+              id="related-part-count"
+              value={count}
+              placeholder="1"
+              title="Count (integer or x)"
+              data-invalid={!isValidPartCount(count) || undefined}
+              onChange={e => setCount(e.target.value)}
+            />
+          </CountField>
           <AddButton type="button" onClick={addPicked} disabled={!canAdd}>
             Add
           </AddButton>
@@ -309,6 +351,14 @@ const StyledSelect = createStyledSelect(selectStyles, 'RelatedPartSelect');
 const searchInputStyles = createStyles(inputStyles);
 const SearchInput = createStyledInput(searchInputStyles, 'RelatedPartSearch');
 
+const countInputStyles = createStyles({
+  ...inputStyles,
+  width: 56,
+  textAlign: 'center',
+  '&[data-invalid]': { borderColor: '#c00', background: '#fff5f5' },
+});
+const CountInput = createStyledInput(countInputStyles, 'RelatedPartCount');
+
 const removeButtonStyles = createStyles({
   padding: '2px 8px',
   border: '1px solid #ccc',
@@ -375,6 +425,14 @@ const componentFieldStyles = createStyles({
   flex: '1 1 140px',
 });
 const ComponentField = createStyledDiv(componentFieldStyles, 'RelatedPartComponentField');
+
+const countFieldStyles = createStyles({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 2,
+  flex: '0 0 auto',
+});
+const CountField = createStyledDiv(countFieldStyles, 'RelatedPartCountField');
 
 const addButtonStyles = createStyles({
   padding: '4px 14px',

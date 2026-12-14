@@ -9,6 +9,7 @@ import {
   HCLayout,
 } from '@hellfall/shared/types';
 import { typesData } from '@hellfall/shared/data';
+import { SUPERTYPE_OPTIONS, TYPE_OPTIONS } from '../../typeOptions';
 import { semiSplit, toFaces } from '@hellfall/shared/utils';
 import type { FieldConfig, FieldConfigEntry } from './types';
 import { getFieldConfigs } from './types';
@@ -56,13 +57,13 @@ export const FACE_FIELD_CONFIGS: FieldConfigEntry[] = [
     key: 'supertypes',
     label: 'Supertypes',
     type: 'semicolon-list',
-    possibleValues: typesData.data,
+    possibleValues: SUPERTYPE_OPTIONS,
   },
   {
     key: 'types',
     label: 'Types',
     type: 'semicolon-list',
-    possibleValues: typesData.data,
+    possibleValues: TYPE_OPTIONS,
   },
   {
     key: 'subtypes',
@@ -146,3 +147,18 @@ export const FACE_FIELD_CONFIGS: FieldConfigEntry[] = [
 ];
 
 export const FACE_FIELDS = getFieldConfigs(FACE_FIELD_CONFIGS);
+
+export const IMAGE_URL_KEYS = new Set([
+  'image',
+  'still_image',
+  'rotated_image',
+  'print_image',
+  'still_print_image',
+  'rotated_print_image',
+] as const);
+
+export type ImageUrlKey = typeof IMAGE_URL_KEYS extends Set<infer T> ? T : never;
+
+export function isImageUrlKey(key: string): key is ImageUrlKey {
+  return IMAGE_URL_KEYS.has(key as ImageUrlKey);
+}

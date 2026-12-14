@@ -46,7 +46,7 @@ import { getFieldConfigs } from './types';
 import { isFaceChangeable } from './faces/isFaceChangeable';
 import { isFaceDeletable } from './faces/isFaceDeleteable';
 import { parseFieldValue } from './parseFieldValue';
-import { FACE_FIELDS } from './constants';
+import { FACE_FIELDS, isImageUrlKey } from './constants';
 
 /**
  * Card-level edit fields.
@@ -225,8 +225,17 @@ export function defaultRelatedComponent(card: HCCard.Any): relatedComponent {
   return 'token';
 }
 
-export function relatedPartFromCard(card: HCCard.Any, component: relatedComponent): HCRelatedCard {
-  return cardToRelatedCard(card, component);
+export function relatedPartFromCard(
+  card: HCCard.Any,
+  component: relatedComponent,
+  count?: string
+): HCRelatedCard {
+  const part = cardToRelatedCard(card, component);
+  const trimmed = count?.trim();
+  if (trimmed) {
+    part.count = trimmed;
+  }
+  return part;
 }
 
 function relatedPartsEqual(a: HCRelatedCard, b: HCRelatedCard): boolean {
@@ -255,7 +264,7 @@ export function buildEditFormState(card: HCCard.Any): EditFormState {
 }
 
 function isRootChangeable(key: string): key is rootChangeablePropType<'add'> {
-  return ROOT_FIELD_CONFIGS.some(cfg => cfg.key === key && !cfg.readOnly);
+  return ROOT_FIELD_CONFIGS.some(cfg => cfg.key === key && (!cfg.readOnly || isImageUrlKey(key)));
 }
 
 function isRootDeletable(key: string): key is rootChangeablePropType<'delete'> {
@@ -353,7 +362,7 @@ export function buildChangesFromForm(
   const changes: anyChange[] = [];
 
   for (const cfg of ROOT_FIELD_CONFIGS) {
-    if (cfg.readOnly) continue;
+    if (cfg.readOnly && !isImageUrlKey(cfg.key)) continue;
     const before = original.root[cfg.key] ?? '';
     const after = current.root[cfg.key] ?? '';
     if (before === after) continue;
@@ -379,7 +388,7 @@ export function buildChangesFromForm(
     const origFace = original.faces[i] ?? {};
     const currFace = current.faces[i] ?? {};
     for (const cfg of FACE_FIELDS) {
-      if (cfg.readOnly) continue;
+      if (cfg.readOnly && !isImageUrlKey(cfg.key)) continue;
       const before = origFace[cfg.key] ?? '';
       const after = currFace[cfg.key] ?? '';
       if (before === after) continue;

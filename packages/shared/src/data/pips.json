@@ -234,6 +234,17 @@
       "no_shadow": true
     },
     {
+      "filename": "colorIndicators/hybrid/BYellow.svg",
+      "symbol": "CI-BYellow",
+      "english": "Color Indicator: Black and Yellow",
+      "represents_mana": false,
+      "colors": [
+        "B",
+        "Yellow"
+      ],
+      "no_shadow": true
+    },
+    {
       "filename": "colorIndicators/tribrid/GWU.svg",
       "symbol": "CI-GWU",
       "english": "Color Indicator: Green, White, and Blue",
@@ -3369,7 +3380,7 @@
     },
     {
       "filename": "symbols/additional/devilT.png",
-      "symbol": "devilT",
+      "symbol": "DevilT",
       "english": "tap a permanent you don't control.",
       "represents_mana": false
     },
@@ -3610,6 +3621,20 @@
       "no_shadow": true
     },
     {
+      "filename": "symbols/emoji/urabrask_hit.png",
+      "symbol": "urabrask_hit",
+      "english": "urabrask_hit",
+      "represents_mana": false,
+      "no_shadow": true
+    },
+    {
+      "filename": "symbols/emoji/freakypizza.png",
+      "symbol": "freakypizza",
+      "english": "freakypizza",
+      "represents_mana": false,
+      "no_shadow": true
+    },
+    {
       "filename": "symbols/emoji/moyai.png",
       "symbol": "moyai",
       "english": "moyai",
@@ -3640,6 +3665,13 @@
       "filename": "symbols/emoji/happylandeline.png",
       "symbol": "happylandeline",
       "english": "happylandeline",
+      "represents_mana": false,
+      "no_shadow": true
+    },
+    {
+      "filename": "symbols/emoji/gravetrolling.png",
+      "symbol": "gravetrolling",
+      "english": "gravetrolling",
       "represents_mana": false,
       "no_shadow": true
     },

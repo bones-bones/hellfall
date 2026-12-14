@@ -1,65 +1,23 @@
 import { Firestore } from '@google-cloud/firestore';
-import { HCCard } from '@hellfall/shared/types';
 import { withCors, env, HandlerRequest, HandlerResponse, requireDatabaseRoleAuth } from './lib';
 import { BodyTooLargeError, IMAGE_JSON_BODY_LIMIT, readJsonBody } from './lib/readJsonBody.ts';
 import {
   isImageGcsConfigured,
+  parseGcsPublicUrl,
   replaceImageBase64AtGcsUrl,
   uploadImageBase64ToGcs,
 } from '../lib/imageGcs.ts';
 import { cardsCollection, firestoreToCard } from '@hellfall/shared/utils/firestore';
-import { isValidV4UUID, toFaces } from '@hellfall/shared/utils';
+import { isValidV4UUID } from '@hellfall/shared/utils';
+import {
+  ImageProp,
+  isImageProp,
+  objectNameForUpload,
+  resolveImageUrl,
+} from './replaceImageUtils.ts';
 
 const db = new Firestore({ databaseId: env.FIRESTORE_DATABASE_ID });
 const cardsCol: cardsCollection = db.collection(env.FIRESTORE_CARDS_COLLECTION);
-
-const imageProps = [
-  'image',
-  'still_image',
-  'rotated_image',
-  'print_image',
-  'rotated_print_image',
-  'still_print_image',
-] as const;
-
-type ImageProp = (typeof imageProps)[number];
-
-function isImageProp(value: unknown): value is ImageProp {
-  return typeof value === 'string' && imageProps.includes(value as ImageProp);
-}
-
-function resolveImageUrl(
-  card: HCCard.Any,
-  faceIndex: number | undefined,
-  imageProp: ImageProp
-): string | undefined {
-  const faces = toFaces(card);
-  const index = faceIndex ?? 0;
-  if ('card_faces' in card && index < faces.length) {
-    const faceValue = (faces[index] as Record<string, unknown>)[imageProp];
-    if (typeof faceValue === 'string' && faceValue.trim()) {
-      return faceValue.trim();
-    }
-  }
-  const rootValue = (card as Record<string, unknown>)[imageProp];
-  if (typeof rootValue === 'string' && rootValue.trim()) {
-    return rootValue.trim();
-  }
-  return undefined;
-}
-
-function objectNameForUpload(
-  cardName: string,
-  imageProp: ImageProp,
-  faceIndex: number | undefined
-): string {
-  const base = cardName.trim() || 'image';
-  if (imageProp === 'image' && (faceIndex == null || faceIndex === 0)) {
-    return base;
-  }
-  const faceSuffix = faceIndex != null && faceIndex > 0 ? `-f${faceIndex}` : '';
-  return `${base}-${imageProp}${faceSuffix}`;
-}
 
 /** POST /api/cards/:cardId/image — replace existing GCS image, or upload a new one for create. */
 export const replaceImageHandler = async (
@@ -122,9 +80,6 @@ export const replaceImageHandler = async (
     typeof body.faceIndex === 'number' && Number.isInteger(body.faceIndex) && body.faceIndex >= 0
       ? body.faceIndex
       : undefined;
-  const cardName =
-    typeof body.cardName === 'string' && body.cardName.trim() ? body.cardName.trim() : 'image';
-
   const snap = await cardsCol.doc(cardId).get();
   const card = snap.exists ? firestoreToCard(snap.data()!) : null;
   if (card?.kind === 'scryfall') {
@@ -133,15 +88,23 @@ export const replaceImageHandler = async (
     return;
   }
 
+  const cardName =
+    typeof body.cardName === 'string' && body.cardName.trim()
+      ? body.cardName.trim()
+      : card?.name?.trim() || 'image';
+
   const existingUrl = card ? resolveImageUrl(card, faceIndex, imageProp) : undefined;
+  const isExistingGcs =
+    existingUrl != null &&
+    parseGcsPublicUrl(existingUrl, env.IMAGE_GCS_CARD_IMAGE_BUCKET) !== null;
 
   try {
     let imageUrl: string;
     let created = false;
-    if (existingUrl) {
-      imageUrl = await replaceImageBase64AtGcsUrl(body.imageBase64, existingUrl);
+    if (isExistingGcs) {
+      imageUrl = await replaceImageBase64AtGcsUrl(body.imageBase64, existingUrl!);
     } else {
-      // Create flow (no Firestore doc yet) or first image on an existing card.
+      // Create flow, missing field, or non-GCS URL (e.g. Google Drive): upload new GCS object.
       imageUrl = await uploadImageBase64ToGcs(
         body.imageBase64,
         cardId,
