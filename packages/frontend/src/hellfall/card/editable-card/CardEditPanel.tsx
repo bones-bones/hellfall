@@ -532,6 +532,7 @@ function FieldGroup({
 function SemicolonListEditor({
   id,
   possibleValues,
+  allowDuplicates,
   value,
   changed,
   invalid,
@@ -540,6 +541,7 @@ function SemicolonListEditor({
 }: {
   id: string;
   possibleValues?: readonly string[];
+  allowDuplicates?: boolean;
   value: string;
   changed: boolean;
   invalid: boolean;
@@ -554,6 +556,7 @@ function SemicolonListEditor({
       hideLabel
       fullWidth
       possibleValues={possibleValues}
+      allowDuplicates={allowDuplicates}
       values={selected}
       disabled={disabled}
       changed={changed}
@@ -807,6 +810,7 @@ function FieldEditor({
           <SemicolonListEditor
             id={fieldId}
             possibleValues={config.possibleValues}
+            allowDuplicates={config.allowDuplicates}
             value={value}
             changed={changed}
             invalid={invalid}

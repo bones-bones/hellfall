@@ -18,6 +18,7 @@ type Props = {
   fullWidth?: boolean;
   changed?: boolean;
   invalid?: boolean;
+  allowDuplicates?: boolean;
   onChange: (value: string[]) => void;
 };
 
@@ -31,12 +32,10 @@ export const PillSearch = ({
   fullWidth,
   changed,
   invalid,
+  allowDuplicates = false,
   onChange,
 }: Props) => {
-  const nonEmptyPossibleValues = useMemo(
-    () => possibleValues.filter(Boolean),
-    [possibleValues]
-  );
+  const nonEmptyPossibleValues = useMemo(() => possibleValues.filter(Boolean), [possibleValues]);
   const [menuItems, setMenuItems] = useState<string[]>(nonEmptyPossibleValues);
   const [selectedValues, setSelectedValues] = useState<readonly string[]>(values);
   const [searchValue, setSearchValue] = useState('');
@@ -89,7 +88,7 @@ export const PillSearch = ({
     const filteredValues = [
       ...nonEmptyPossibleValues
         .filter(entry => entry.toLowerCase().includes(value.toLowerCase()))
-        .filter(entry => !selectedValues.includes(entry)),
+        .filter(entry => allowDuplicates || !selectedValues.includes(entry)),
     ].filter(Boolean);
 
     setMenuItems(filteredValues.length ? filteredValues : value.trim() ? [value.trim()] : []);
@@ -100,7 +99,7 @@ export const PillSearch = ({
   const addSelection = (value: string) => {
     if (disabled) return;
     const trimmed = value.trim();
-    if (trimmed && !selectedValues.includes(trimmed)) {
+    if (trimmed && (allowDuplicates || !selectedValues.includes(trimmed))) {
       const newSelected = [...selectedValues, trimmed];
       setSelectedValues(newSelected);
       onChange(newSelected);
@@ -112,16 +111,16 @@ export const PillSearch = ({
     searchRef.current?.focus();
   };
 
-  const removeSelection = (item: string) => {
+  const removeSelection = (index: number) => {
     if (disabled) return;
-    const newSelected = selectedValues.filter(val => val !== item);
+    const newSelected = selectedValues.filter((_, i) => i !== index);
     setSelectedValues(newSelected);
     onChange(newSelected);
 
     // Refresh menu items when removing
     const filtered = nonEmptyPossibleValues
       .filter(entry => entry.toLowerCase().includes(searchValue.toLowerCase()))
-      .filter(entry => !newSelected.includes(entry));
+      .filter(entry => allowDuplicates || !newSelected.includes(entry));
     setMenuItems(filtered.length ? filtered : searchValue.trim() ? [searchValue.trim()] : []);
   };
   const clearAll = () => {
@@ -134,9 +133,10 @@ export const PillSearch = ({
     setFocusedIndex(undefined);
     searchRef.current?.focus();
   };
-  const filteredItems = selectedValues.length
-    ? menuItems.filter(entry => !selectedValues.includes(entry))
-    : menuItems;
+  const filteredItems =
+    !allowDuplicates && selectedValues.length
+      ? menuItems.filter(entry => !selectedValues.includes(entry))
+      : menuItems;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
@@ -187,7 +187,10 @@ export const PillSearch = ({
 
   const content = (
     <>
-      <div ref={containerRef} style={{ position: 'relative', width: fullWidth ? '100%' : undefined }}>
+      <div
+        ref={containerRef}
+        style={{ position: 'relative', width: fullWidth ? '100%' : undefined }}
+      >
         <TextInput
           id={id}
           className={textInputStyles}
@@ -204,10 +207,7 @@ export const PillSearch = ({
           onKeyDown={handleKeyDown}
         />
         {isOpen && !disabled && (filteredItems.length > 0 || Boolean(searchValue.trim())) && (
-          <DropdownContainer
-            ref={dropdownRef}
-            style={fullWidth ? { width: '100%' } : undefined}
-          >
+          <DropdownContainer ref={dropdownRef} style={fullWidth ? { width: '100%' } : undefined}>
             {filteredItems.map((item, index) => {
               return (
                 <DropdownItem
@@ -234,11 +234,11 @@ export const PillSearch = ({
         )}
       </div>
       <PillContainer>
-        {selectedValues.map(entry => {
+        {selectedValues.map((entry, index) => {
           return (
-            <Pill key={entry} variant={disabled ? 'readOnly' : 'removable'}>
+            <Pill key={`${entry}-${index}`} variant={disabled ? 'readOnly' : 'removable'}>
               <Pill.Label color={entry.startsWith('!') ? 'RED' : 'GREEN'}>{entry}</Pill.Label>
-              {!disabled && <Pill.IconButton onClick={() => removeSelection(entry)} />}
+              {!disabled && <Pill.IconButton onClick={() => removeSelection(index)} />}
             </Pill>
           );
         })}
