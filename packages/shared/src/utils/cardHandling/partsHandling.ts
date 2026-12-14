@@ -284,7 +284,7 @@ export const cleanParts = (card: HCCard.Any, relateds: CardMap) => {
 
     if (card.all_parts!.slice(0, i).find(e => e.id == part.id)) {
       card.all_parts?.splice(i, 1);
-    } else if (part.component == 'token') {
+    } else if (part.component == 'token' && part.id != card.id) {
       if (!relateds.get(part.id)?.all_parts?.find(e => e.id == card.id)) {
         card.all_parts?.splice(i, 1);
       }

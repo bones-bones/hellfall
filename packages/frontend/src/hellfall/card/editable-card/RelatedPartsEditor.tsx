@@ -2,12 +2,7 @@ import { useMemo, useState } from 'react';
 import { useAtomValue } from 'jotai';
 import { FormField } from '@workday/canvas-kit-react/form-field';
 import { createStyles } from '@workday/canvas-kit-styling';
-import {
-  HCCard,
-  HCRelatedCard,
-  relatedComponent,
-  relatedComponentList,
-} from '@hellfall/shared/types';
+import { HCCard, HCRelatedCard, relatedComponent } from '@hellfall/shared/types';
 import { CardMap, fixName } from '@hellfall/shared/utils';
 import {
   createStyledButton,
@@ -102,14 +97,10 @@ export function RelatedPartsEditor({
       matches[0] ??
       cards.getFromName(fixName(query.trim()));
     if (!target || existingIds.has(target.id) || !isValidPartCount(count)) return;
-    const nextComponent = target.id === card.id ? 'self' : component;
-    onChange([...parts, relatedPartFromCard(target, nextComponent, count)]);
+    onChange([...parts, relatedPartFromCard(target, component, count)]);
     setQuery('');
     setCount('');
     setPickedId(null);
-    if (nextComponent === 'self') {
-      setComponent(defaultRelatedComponent(card));
-    }
   };
 
   const setPartComponent = (id: string, next: relatedComponent) => {
@@ -213,11 +204,6 @@ export function RelatedPartsEditor({
                 onClick={() => {
                   setPickedId(match.id);
                   setQuery(match.name);
-                  if (match.id === card.id) {
-                    setComponent('self');
-                  } else if (component === 'self') {
-                    setComponent(defaultRelatedComponent(card));
-                  }
                 }}
               >
                 <span>
@@ -239,7 +225,7 @@ export function RelatedPartsEditor({
               value={component}
               onChange={e => setComponent(e.target.value as relatedComponent)}
             >
-              {relatedComponentList.map(c => (
+              {ADDABLE_RELATED_COMPONENTS.map(c => (
                 <option key={c} value={c}>
                   {c}
                 </option>
