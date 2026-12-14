@@ -48,7 +48,7 @@ function searchCatalog(cards: CardMap, query: string, excludeIds: Set<string>): 
 const isValidPartCount = (value: string): boolean => {
   const trimmed = value.trim();
   if (!trimmed) return true;
-  return trimmed === 'x' || trimmed === parseInt(trimmed, 10).toString();
+  return trimmed === parseInt(trimmed, 10).toString();
 };
 
 const withUpdatedCount = (part: HCRelatedCard, rawValue: string): HCRelatedCard => {
@@ -156,7 +156,7 @@ export function RelatedPartsEditor({
                     aria-label={`Count for ${part.name}`}
                     value={part.count ?? ''}
                     placeholder="1"
-                    title="Count (integer or x)"
+                    title="Count (integer)"
                     data-invalid={!isValidPartCount(part.count ?? '') || undefined}
                     onChange={e => setPartCount(part.id, e.target.value)}
                   />
