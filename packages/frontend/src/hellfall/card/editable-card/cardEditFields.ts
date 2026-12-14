@@ -225,8 +225,17 @@ export function defaultRelatedComponent(card: HCCard.Any): relatedComponent {
   return 'token';
 }
 
-export function relatedPartFromCard(card: HCCard.Any, component: relatedComponent): HCRelatedCard {
-  return cardToRelatedCard(card, component);
+export function relatedPartFromCard(
+  card: HCCard.Any,
+  component: relatedComponent,
+  count?: string
+): HCRelatedCard {
+  const part = cardToRelatedCard(card, component);
+  const trimmed = count?.trim();
+  if (trimmed) {
+    part.count = trimmed;
+  }
+  return part;
 }
 
 function relatedPartsEqual(a: HCRelatedCard, b: HCRelatedCard): boolean {

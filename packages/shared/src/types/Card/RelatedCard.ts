@@ -76,7 +76,7 @@ export type HCRelatedCard = HCObject.Object<HCObject.ObjectType.RelatedCard> & {
    */
   is_draft_partner?: boolean;
   /**
-   * Number of copies of this that are made by the other card (or x)
+   * Number of copies of this that are made by the other card
    */
   count?: string;
   /**
