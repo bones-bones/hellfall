@@ -6,7 +6,6 @@ export type FieldConfig = {
   type: FieldType;
   enumValues?: readonly string[];
   possibleValues?: readonly string[];
-  allowDuplicates?: boolean;
   explanation?: string;
   readOnly?: boolean;
   required?: boolean;

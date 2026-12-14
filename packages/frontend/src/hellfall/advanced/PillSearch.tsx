@@ -18,7 +18,6 @@ type Props = {
   fullWidth?: boolean;
   changed?: boolean;
   invalid?: boolean;
-  allowDuplicates?: boolean;
   onChange: (value: string[]) => void;
 };
 
@@ -32,7 +31,6 @@ export const PillSearch = ({
   fullWidth,
   changed,
   invalid,
-  allowDuplicates = false,
   onChange,
 }: Props) => {
   const nonEmptyPossibleValues = useMemo(() => possibleValues.filter(Boolean), [possibleValues]);
@@ -85,11 +83,9 @@ export const PillSearch = ({
     // Doing this here instead of in useEffect loop for performance reasons
     const value = event.target.value;
     setSearchValue(value);
-    const filteredValues = [
-      ...nonEmptyPossibleValues
-        .filter(entry => entry.toLowerCase().includes(value.toLowerCase()))
-        .filter(entry => allowDuplicates || !selectedValues.includes(entry)),
-    ].filter(Boolean);
+    const filteredValues = nonEmptyPossibleValues.filter(
+      entry => entry && entry.toLowerCase().includes(value.toLowerCase())
+    );
 
     setMenuItems(filteredValues.length ? filteredValues : value.trim() ? [value.trim()] : []);
     setIsOpen(true);
@@ -99,7 +95,7 @@ export const PillSearch = ({
   const addSelection = (value: string) => {
     if (disabled) return;
     const trimmed = value.trim();
-    if (trimmed && (allowDuplicates || !selectedValues.includes(trimmed))) {
+    if (trimmed) {
       const newSelected = [...selectedValues, trimmed];
       setSelectedValues(newSelected);
       onChange(newSelected);
@@ -118,9 +114,9 @@ export const PillSearch = ({
     onChange(newSelected);
 
     // Refresh menu items when removing
-    const filtered = nonEmptyPossibleValues
-      .filter(entry => entry.toLowerCase().includes(searchValue.toLowerCase()))
-      .filter(entry => allowDuplicates || !newSelected.includes(entry));
+    const filtered = nonEmptyPossibleValues.filter(entry =>
+      entry.toLowerCase().includes(searchValue.toLowerCase())
+    );
     setMenuItems(filtered.length ? filtered : searchValue.trim() ? [searchValue.trim()] : []);
   };
   const clearAll = () => {
@@ -133,10 +129,7 @@ export const PillSearch = ({
     setFocusedIndex(undefined);
     searchRef.current?.focus();
   };
-  const filteredItems =
-    !allowDuplicates && selectedValues.length
-      ? menuItems.filter(entry => !selectedValues.includes(entry))
-      : menuItems;
+  const filteredItems = menuItems;
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
