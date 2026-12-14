@@ -804,7 +804,7 @@
         "SCL_19", 
         "SCL_20"
 			],
-			"card_count": 79,
+			"card_count": 84,
 			"filename": "scl.svg"
 		},
 		{
@@ -1098,6 +1098,7 @@
 			"name": "Scube Lair Drop: Hellscube 7 All-Stars",
 			"description": "Hellscube 7 All-Stars",
 			"set_type": "lair",
+      "released_at": "2026-12-07",
 			"parent_set_code": "SCL",
 			"card_count": 5
 		},  
@@ -1105,8 +1106,8 @@
 			"object": "set",
 			"id": "49ee792a-05c0-4b91-a183-abda39c2d152",
 			"code": "SCL_17",
-			"name": "Scube Lair Drop: ?",
-			"description": "?",
+			"name": "Scube Lair Drop: Winter Wonderland",
+			"description": "Winter Wonderland",
 			"set_type": "lair",
 			"parent_set_code": "SCL",
 			"card_count": 5
