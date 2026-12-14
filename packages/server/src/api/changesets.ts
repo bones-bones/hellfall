@@ -437,12 +437,15 @@ async function acceptCardDocumentChangeset(
       last_modified: FieldValue.serverTimestamp(),
     });
     await Promise.all(
-      relatedMap.cards().map(related =>
-        cardsCol.doc(related.id).set({
-          ...cardToFirestore(related),
-          last_modified: FieldValue.serverTimestamp(),
-        })
-      )
+      relatedMap
+        .cards()
+        .filter(related => related.id !== newCard.id)
+        .map(related =>
+          cardsCol.doc(related.id).set({
+            ...cardToFirestore(related),
+            last_modified: FieldValue.serverTimestamp(),
+          })
+        )
     );
   } else {
     const fire = (await cardRef.get()).data();
@@ -470,7 +473,10 @@ async function acceptCardDocumentChangeset(
 
     const relatedMap = await fetchRelatedCardsFromCollection(card, cardsCol);
     await Promise.all(
-      relatedMap.cards().map(async related => {
+      relatedMap
+        .cards()
+        .filter(related => related.id !== card.id)
+        .map(async related => {
         if (!related.all_parts?.length) return;
         const nextParts = related.all_parts.filter(part => part.id !== card.id);
         if (nextParts.length === related.all_parts.length) return;

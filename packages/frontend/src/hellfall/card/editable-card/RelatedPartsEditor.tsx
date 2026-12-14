@@ -2,7 +2,12 @@ import { useMemo, useState } from 'react';
 import { useAtomValue } from 'jotai';
 import { FormField } from '@workday/canvas-kit-react/form-field';
 import { createStyles } from '@workday/canvas-kit-styling';
-import { HCCard, HCRelatedCard, relatedComponent } from '@hellfall/shared/types';
+import {
+  HCCard,
+  HCRelatedCard,
+  relatedComponent,
+  relatedComponentList,
+} from '@hellfall/shared/types';
 import { CardMap, fixName } from '@hellfall/shared/utils';
 import {
   createStyledButton,
@@ -62,15 +67,10 @@ export function RelatedPartsEditor({
   const [pickedId, setPickedId] = useState<string | null>(null);
 
   const existingIds = useMemo(() => new Set(parts.map(p => p.id)), [parts]);
-  const excludeIds = useMemo(() => {
-    const ids = new Set(existingIds);
-    ids.add(card.id);
-    return ids;
-  }, [existingIds, card.id]);
 
   const matches = useMemo(
-    () => searchCatalog(cards, query, excludeIds),
-    [cards, query, excludeIds]
+    () => searchCatalog(cards, query, existingIds),
+    [cards, query, existingIds]
   );
 
   const originalById = useMemo(() => new Map(originalParts.map(p => [p.id, p])), [originalParts]);
@@ -85,10 +85,14 @@ export function RelatedPartsEditor({
       (pickedId ? cards.get(pickedId) : undefined) ??
       matches[0] ??
       cards.getFromName(fixName(query.trim()));
-    if (!target || excludeIds.has(target.id)) return;
-    onChange([...parts, relatedPartFromCard(target, component)]);
+    if (!target || existingIds.has(target.id)) return;
+    const nextComponent = target.id === card.id ? 'self' : component;
+    onChange([...parts, relatedPartFromCard(target, nextComponent)]);
     setQuery('');
     setPickedId(null);
+    if (nextComponent === 'self') {
+      setComponent(defaultRelatedComponent(card));
+    }
   };
 
   const setPartComponent = (id: string, next: relatedComponent) => {
@@ -97,9 +101,9 @@ export function RelatedPartsEditor({
 
   const namedMatch = cards.getFromName(fixName(query.trim()));
   const canAdd = Boolean(
-    (pickedId && cards.get(pickedId) && !excludeIds.has(pickedId)) ||
+    (pickedId && cards.get(pickedId) && !existingIds.has(pickedId)) ||
       matches[0] ||
-      (namedMatch && !excludeIds.has(namedMatch.id))
+      (namedMatch && !existingIds.has(namedMatch.id))
   );
 
   return (
@@ -178,6 +182,11 @@ export function RelatedPartsEditor({
                 onClick={() => {
                   setPickedId(match.id);
                   setQuery(match.name);
+                  if (match.id === card.id) {
+                    setComponent('self');
+                  } else if (component === 'self') {
+                    setComponent(defaultRelatedComponent(card));
+                  }
                 }}
               >
                 <span>
@@ -199,7 +208,7 @@ export function RelatedPartsEditor({
               value={component}
               onChange={e => setComponent(e.target.value as relatedComponent)}
             >
-              {ADDABLE_RELATED_COMPONENTS.map(c => (
+              {relatedComponentList.map(c => (
                 <option key={c} value={c}>
                   {c}
                 </option>
