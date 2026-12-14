@@ -314,6 +314,10 @@ export type HCSet = HCObject.Object<HCObject.ObjectType.Set> & {
    */
   include_lands?: boolean;
   /**
+   * This tracks if a set has been completed, and this can be requested in discord.
+   */
+  mpc_link_text?: string;
+  /**
    * Custom JSON serialization to ensure consistent property order.
    * This method is automatically called by JSON.stringify().
    *

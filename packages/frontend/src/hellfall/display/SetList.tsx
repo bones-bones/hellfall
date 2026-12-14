@@ -118,7 +118,7 @@ export const SetList = ({ sets }: { sets: HCSet[] }) => {
             <TTSCell key={`${set.code}-tts`} set={set} cardMap={cardMap} />
             <CockCell key={`${set.code}-cock`} set={set} cardMap={cardMap} />
             <DraftCell key={`${set.code}-draft`} set={set} cardMap={cardMap} />
-            <MPCCell key={`${set.code}-mpc`} set={set} cardMap={cardMap} />
+            <MPCCell key={`${set.code}-mpc`} set={set} />
             <PDFCell key={`${set.code}-pdf`} set={set} />
           </SetRow>
         ))}
@@ -328,82 +328,13 @@ const DraftCell = ({ set, cardMap }: { set: HCSet; cardMap: CardMap }) => {
   );
 };
 
-const mpcCellButtonStyles = createStyles({});
-const MPCCellButton = createStyledButton(mpcCellButtonStyles, 'MPCCellButton');
-
-const MPCCell = ({ set, cardMap }: { set: HCSet; cardMap: CardMap }) => {
+const MPCCell = ({ set }: { set: HCSet }) => {
   return (
     <Table.Cell cs={cellDefaultStyles}>
-      {set.ready_for_autofill ? (
-        <MPCCellButton
-          onClick={async () => {
-            const cardList = (
-              await (
-                await fetch('https://hellfall-autofill-821285593003.europe-west1.run.app/')
-              ).json()
-            ).values
-              .flatMap((entry: any, i: any) => {
-                if (i !== 0) {
-                  return {
-                    Cardname: entry[0],
-                    Sidename: entry[1],
-                    Url: entry[2],
-                  };
-                }
-                return [];
-              })
-              .filter(Boolean) as {
-              Cardname: string;
-              Sidename: string;
-              Url: string;
-            }[];
-            const { cards: intCards, tokens: intTokens } = getRelatedsFromSet(set.code, cardMap);
-            const tokenNames = intTokens.flatMap(entry => {
-              // Dear sixel, pls finish
-              return (entry.all_parts?.filter(e => e.component == 'token') || []).map(tokenEntry =>
-                tokenEntry.name.replace(/ (\d+)$/g, '$1')
-              );
-            });
-            const printableTokens = tokenNames.map(tokenEntry => {
-              const matches = cardList.filter(e => {
-                return e.Cardname == tokenEntry;
-              });
-
-              return {
-                cardName: tokenEntry,
-                sides: matches.map(matchEntry => ({
-                  id: matchEntry.Url.replace('https://lh3.googleusercontent.com/d/', ''),
-                })),
-              };
-            });
-
-            const printableCards = intCards.map(cardEntry => {
-              const matches = cardList.filter(e => e.Cardname == cardEntry.name);
-              if (cardEntry.name.includes('// Elves')) {
-                console.log(cardList, matches);
-              }
-
-              const returnEntry = {
-                cardName: cardEntry.name,
-                sides: matches.map(matchEntry => ({
-                  id: matchEntry.Url.replace('https://lh3.googleusercontent.com/d/', ''),
-                })),
-              };
-              return returnEntry;
-            });
-            toMPCAutofill(
-              [
-                ...printableCards,
-                ...(set.include_lands ? getLands() : []),
-                ...printableTokens,
-              ].filter(Boolean)
-            );
-          }}
-        >
-          download
-        </MPCCellButton>
+      {set.mpc_link_text ? (
+        <LinkCellLink to={set.mpc_link_text}>{set.mpc_link_text}</LinkCellLink>
       ) : (
-        <span>None</span>
+        <span>click here</span>
       )}
     </Table.Cell>
   );
