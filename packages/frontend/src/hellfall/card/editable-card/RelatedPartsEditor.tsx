@@ -78,15 +78,10 @@ export function RelatedPartsEditor({
   const [pickedId, setPickedId] = useState<string | null>(null);
 
   const existingIds = useMemo(() => new Set(parts.map(p => p.id)), [parts]);
-  const excludeIds = useMemo(() => {
-    const ids = new Set(existingIds);
-    ids.add(card.id);
-    return ids;
-  }, [existingIds, card.id]);
 
   const matches = useMemo(
-    () => searchCatalog(cards, query, excludeIds),
-    [cards, query, excludeIds]
+    () => searchCatalog(cards, query, existingIds),
+    [cards, query, existingIds]
   );
 
   const originalById = useMemo(() => new Map(originalParts.map(p => [p.id, p])), [originalParts]);
@@ -101,7 +96,7 @@ export function RelatedPartsEditor({
       (pickedId ? cards.get(pickedId) : undefined) ??
       matches[0] ??
       cards.getFromName(fixName(query.trim()));
-    if (!target || excludeIds.has(target.id) || !isValidPartCount(count)) return;
+    if (!target || existingIds.has(target.id) || !isValidPartCount(count)) return;
     onChange([...parts, relatedPartFromCard(target, component, count)]);
     setQuery('');
     setCount('');
@@ -119,9 +114,9 @@ export function RelatedPartsEditor({
   const namedMatch = cards.getFromName(fixName(query.trim()));
   const canAdd = Boolean(
     isValidPartCount(count) &&
-      ((pickedId && cards.get(pickedId) && !excludeIds.has(pickedId)) ||
+      ((pickedId && cards.get(pickedId) && !existingIds.has(pickedId)) ||
         matches[0] ||
-        (namedMatch && !excludeIds.has(namedMatch.id)))
+        (namedMatch && !existingIds.has(namedMatch.id)))
   );
 
   return (

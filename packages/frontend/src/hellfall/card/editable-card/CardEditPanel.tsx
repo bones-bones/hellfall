@@ -463,7 +463,7 @@ function FieldGroup({
   const hasChanges = group.fields.some(
     cfg => (values[cfg.key] ?? '') !== (originals[cfg.key] ?? '')
   );
-  const [expanded, setExpanded] = useState(() => !group.collapsed || hasValues || hasChanges);
+  const [expanded, setExpanded] = useState(() => !group.collapsed);
 
   if (group.fields.length === 0) return null;
 
