@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { FieldValue, Firestore } from '@google-cloud/firestore';
 import { HCCard, HCKind, HCImageStatus, SetCode } from '@hellfall/shared/types';
 import {
@@ -60,7 +61,7 @@ function postcardBodyContext(
   };
 }
 
-const newCardId = () => crypto.randomUUID();
+const newCardId = () => randomUUID();
 
 /** Only accept https image URLs under the configured card-image GCS bucket. */
 function isAllowedPostcardImageUrl(url: string): boolean {
@@ -83,17 +84,10 @@ function isAllowedPostcardImageUrl(url: string): boolean {
 }
 const newUnlessValid = (id?: string) => (id && isValidV4UUID(id) ? id : newCardId());
 
-/** Resolve print UUID for GCS image keys — never use hcid as the object key. */
-function resolvePostcardCardId(
-  body: PostcardBody,
-  // existing: { id: string; data: () => firestoreCard | undefined } | null,
-  previous: firestoreCard | null
-): string {
+/** Resolve print UUID for GCS image keys — never reuse another card's id on create. */
+export function resolvePostcardCardId(previous: firestoreCard | null): string {
   if (previous?.id) {
     return newUnlessValid(previous.id);
-  }
-  if (body.hcid) {
-    return newUnlessValid(cardMap.getFromHCID(body.hcid)?.id);
   }
   return newCardId();
 }
@@ -276,7 +270,7 @@ async function upsertPostcard(body: PostcardBody) {
     previous.set == 'SFT' &&
     setId == 'HCT' &&
     kind == 'token';
-  const cardId = isReplacingScryfall ? newCardId() : resolvePostcardCardId(body, previous);
+  const cardId = isReplacingScryfall ? newCardId() : resolvePostcardCardId(previous);
   const oracle_id = resolvePostcardOracleId(body, previous);
 
   const imageUrl = await resolveImageUrl(body, cardId);
@@ -334,7 +328,7 @@ async function upsertPostcard(body: PostcardBody) {
   if (!isValidV4UUID(fireDoc.id ?? '')) {
     throw new Error('failed_to_generate_card_id');
   }
-  await cardsCol.doc(stub.id).set(fireDoc);
+  await cardsCol.doc(stub.id).create(fireDoc);
   scheduleCatalogPublish();
   return buildPostcardUpsertResult({
     firestoreDocId: stub.id,
