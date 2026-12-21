@@ -9,6 +9,7 @@ import {
   reactFor,
   ruleOutput,
 } from 'simple-markdown';
+import { pipMap } from '@hellfall/shared/utils';
 import { stringToMana } from '../stringToMana.tsx';
 import { createStyles } from '@workday/canvas-kit-styling';
 import { createStyledIntrinsic } from '../../styling';
@@ -26,7 +27,8 @@ const isEscaped = (source: string, index: number): boolean => {
 const boldRegex = /^\*\*([\s\S]+?)\*\*(?!\*)/;
 const underlineRegex = /^__([\s\S]+?)__(?!_)/;
 const strikethroughRegex = /^~~([\s\S]+?)~~/;
-const plaintextRegex = /^[\s\S]+?(?=(?<!\\)(?:[*_~]|$))/;
+const plaintextRegex = /^[\s\S]+?(?=(?<!\\)(?:[*_~]|:\w+:|$))/;
+const emojiRegex = /^:(\w+):/;
 const captureRegex = /\\([*_~])/g;
 const italicStarRegex = /^\*([\s\S]+?)\*(?!\*)/;
 const italicUndercoreRegex = /^_([\s\S]+?)_(?!_)/;
@@ -34,6 +36,29 @@ const italicUndercoreRegex = /^_([\s\S]+?)_(?!_)/;
 // Create rules with escaped character support
 const createRules = (invertedItalics: boolean = false): Record<string, Rule> => {
   const baseRules: Record<string, Rule> = {
+    // Discord-style emoji pips (:urabrask_hit:)
+    emoji: {
+      order: 0,
+      match: (source: string) => {
+        const match = emojiRegex.exec(source);
+        if (match && !isEscaped(source, match.index)) {
+          const pip = pipMap.get(match[1]);
+          if (pip?.filename.includes('emoji')) {
+            return match;
+          }
+        }
+        return null;
+      },
+      parse: (capture: RegExpExecArray): ParsedNode => {
+        return {
+          content: capture[0],
+        };
+      },
+      react: (node: ParsedNode, _output: OutputFunction, state?: ParserState): React.ReactNode => {
+        return <span key={state?.key}>{stringToMana(node.content as string)}</span>;
+      },
+    },
+
     // Strong/bold formatting (**text**)
     strong: {
       order: 1,
