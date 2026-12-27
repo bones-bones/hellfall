@@ -3609,56 +3609,70 @@
     {
       "filename": "symbols/emoji/hypermaro.png",
       "symbol": "hypermaro",
-      "english": "hypermaro",
+      "english": "Hypermaro",
       "represents_mana": false,
       "no_shadow": true
     },
     {
       "filename": "symbols/emoji/karn.png",
       "symbol": "karn",
-      "english": "karn",
+      "english": "Karn",
+      "represents_mana": false,
+      "no_shadow": true
+    },
+    {
+      "filename": "symbols/emoji/SleepingMossHedron.png",
+      "symbol": "SleepingMossHedron",
+      "english": "Zz",
+      "represents_mana": false,
+      "no_shadow": true
+    },
+    {
+      "filename": "symbols/emoji/wordy.png",
+      "symbol": "wordy",
+      "english": "Wordy!",
       "represents_mana": false,
       "no_shadow": true
     },
     {
       "filename": "symbols/emoji/urabrask_hit.png",
-      "symbol": "urabrask_hit",
-      "english": "urabrask_hit",
+      "symbol": "urabraskHit",
+      "english": "Urabrask Hit",
       "represents_mana": false,
       "no_shadow": true
     },
     {
       "filename": "symbols/emoji/freakypizza.png",
       "symbol": "freakypizza",
-      "english": "freakypizza",
+      "english": "Freaky Pizza",
       "represents_mana": false,
       "no_shadow": true
     },
     {
       "filename": "symbols/emoji/moyai.png",
       "symbol": "moyai",
-      "english": "moyai",
+      "english": "Moyai",
       "represents_mana": false,
       "no_shadow": true
     },
     {
       "filename": "symbols/emoji/dreadmaw.png",
       "symbol": "dreadmaw",
-      "english": "dreadmaw",
+      "english": "Dreadmaw",
       "represents_mana": false,
       "no_shadow": true
     },
     {
       "filename": "symbols/emoji/Mummy.png",
       "symbol": "mummy",
-      "english": "mummy",
+      "english": "Mummy",
       "represents_mana": false,
       "no_shadow": true
     },
     {
       "filename": "symbols/emoji/hotdog.png",
       "symbol": "hotdog",
-      "english": "hotdog",
+      "english": "one hotdog mana",
       "no_shadow": true
     },
     {

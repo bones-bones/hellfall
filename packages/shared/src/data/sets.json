@@ -575,7 +575,7 @@
 			"child_set_codes": [
 				"HCV_K"
 			],
-			"card_count": 219,
+			"card_count": 220,
 			"use_color_order": true,
 			"filename": "hck.svg",
 			"include_lands": true
@@ -802,7 +802,17 @@
         "SCL_17",
         "SCL_18",
         "SCL_19", 
-        "SCL_20"
+        "SCL_20",
+        "SCL_21",
+				"SCL_22",
+				"SCL_23",
+				"SCL_24",
+        "SCL_25",
+        "SCL_26",
+        "SCL_27",
+        "SCL_28",
+        "SCL_29", 
+        "SCL_30"
 			],
 			"card_count": 84,
 			"filename": "scl.svg"
@@ -848,7 +858,7 @@
 			"description": "Cards from SCL that didn't make it into the top 5 but got enough upvotes.",
 			"set_type": "veto",
 			"parent_set_code": "HCV",
-			"card_count": 126
+			"card_count": 135
 		},
 		{
 			"object": "set",
@@ -858,10 +868,32 @@
 			"description": "Hellmander Precons",
 			"set_type": "side",
 			"child_set_codes": [
-				"HCV_HDH"
+				"HCV_HDH",
+        "HDH_1",
+        "HDH_2"
 			],
-			"card_count": 32,
+			"card_count": 50,
 			"filename": "hdh.svg"
+		},
+    {
+			"object": "set",
+			"id": "402e41c7-5895-474c-8a4a-257cb3b88d4d",
+			"code": "HDH_1",
+			"name": "Hellder Dragon Highlander: The Mawdfather",
+			"description": "Cards in The Mawdfather precon.",
+			"set_type": "side",
+			"parent_set_code": "HDH",
+			"card_count": 100
+		},
+    {
+			"object": "set",
+			"id": "84046d01-fd42-4a68-acdf-ab28c868eb32",
+			"code": "HDH_2",
+			"name": "Hellder Dragon Highlander: ???",
+			"description": "Cards in the second precon.",
+			"set_type": "side",
+			"parent_set_code": "HDH",
+			"card_count": 100
 		},
 		{
 			"object": "set",
@@ -1109,6 +1141,7 @@
 			"name": "Scube Lair Drop: Winter Wonderland",
 			"description": "Winter Wonderland",
 			"set_type": "lair",
+      "released_at": "2026-12-16",
 			"parent_set_code": "SCL",
 			"card_count": 5
 		},  
@@ -1136,6 +1169,106 @@
 			"object": "set",
 			"id": "06ff2148-68ed-4e3c-a944-34d24881eedb",
 			"code": "SCL_20",
+			"name": "Scube Lair Drop: ?",
+			"description": "?",
+			"set_type": "lair",
+			"parent_set_code": "SCL",
+			"card_count": 5
+		},  
+    {
+			"object": "set",
+			"id": "609e2f90-d5c5-4803-9367-3e1d5d6cc6af",
+			"code": "SCL_21",
+			"name": "Scube Lair Drop: ?",
+			"description": "?",
+			"set_type": "lair",
+			"parent_set_code": "SCL",
+			"card_count": 5
+		},  
+    {
+			"object": "set",
+			"id": "cdcf2aad-9415-4d31-b673-9de61b7029f2",
+			"code": "SCL_22",
+			"name": "Scube Lair Drop: ?",
+			"description": "?",
+			"set_type": "lair",
+			"parent_set_code": "SCL",
+			"card_count": 5
+		},  
+    {
+			"object": "set",
+			"id": "118ead85-b617-4600-a3fc-daf12bb7b83e",
+			"code": "SCL_23",
+			"name": "Scube Lair Drop: ?",
+			"description": "?",
+			"set_type": "lair",
+			"parent_set_code": "SCL",
+			"card_count": 5
+		},  
+    {
+			"object": "set",
+			"id": "81feb3e5-396f-4993-818a-ff2c734da62f",
+			"code": "SCL_24",
+			"name": "Scube Lair Drop: ?",
+			"description": "?",
+			"set_type": "lair",
+			"parent_set_code": "SCL",
+			"card_count": 5
+		},  
+    {
+			"object": "set",
+			"id": "5b17a9b1-26bc-47dc-a25d-2dd0c82a05c2",
+			"code": "SCL_25",
+			"name": "Scube Lair Drop: ?",
+			"description": "?",
+			"set_type": "lair",
+			"parent_set_code": "SCL",
+			"card_count": 5
+		},  
+    {
+			"object": "set",
+			"id": "4911793b-5cf4-4b6c-8782-e1a5e2f67d79",
+			"code": "SCL_26",
+			"name": "Scube Lair Drop: ?",
+			"description": "?",
+			"set_type": "lair",
+			"parent_set_code": "SCL",
+			"card_count": 5
+		},  
+    {
+			"object": "set",
+			"id": "bb9f371a-65ca-48b7-a9e2-406e475cd205",
+			"code": "SCL_27",
+			"name": "Scube Lair Drop: ?",
+			"description": "?",
+			"set_type": "lair",
+			"parent_set_code": "SCL",
+			"card_count": 5
+		},  
+    {
+			"object": "set",
+			"id": "0f9308a6-2cf8-4afd-b472-b3677f33c7dc",
+			"code": "SCL_28",
+			"name": "Scube Lair Drop: ?",
+			"description": "?",
+			"set_type": "lair",
+			"parent_set_code": "SCL",
+			"card_count": 5
+		},  
+    {
+			"object": "set",
+			"id": "5a9a033e-f2f0-4109-8ee0-5e977b0a5d34",
+			"code": "SCL_29",
+			"name": "Scube Lair Drop: ?",
+			"description": "?",
+			"set_type": "lair",
+			"parent_set_code": "SCL",
+			"card_count": 5
+		},  
+    {
+			"object": "set",
+			"id": "d21c85b7-68ac-4f94-b3aa-f07960fedfa2",
+			"code": "SCL_30",
 			"name": "Scube Lair Drop: ?",
 			"description": "?",
 			"set_type": "lair",
