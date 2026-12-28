@@ -429,7 +429,7 @@ async function acceptCardDocumentChangeset(
 
     const relatedMap = await fetchRelatedCardsFromCollection(newCard, cardsCol);
     await ensureRelatedPartsResolved(newCard, relatedMap, cardsCol);
-    updateParts(newCard, relatedMap);
+    updateParts(newCard, relatedMap, { bidirectionalTokens: true });
     cleanParts(newCard, relatedMap);
 
     await cardRef.set({
