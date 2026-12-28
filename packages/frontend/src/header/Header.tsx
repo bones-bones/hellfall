@@ -19,8 +19,7 @@ export const Header = () => {
           <Navigation>
             <Link to={'/'}>home</Link>, <Link to={'/search'}>search</Link>,{' '}
             <Link to={'/advanced'}>advanced</Link>, <Link to={'/random'}>random</Link>,{' '}
-            <Link to={'/themes'}>themes</Link>, <Link to={'/draft'}>draft</Link>,{' '}
-            <Link to={'/deck-builder'}>deck/cube builder</Link>,{' '}
+            <Link to={'/themes'}>themes</Link>, <Link to={'/deck-builder'}>deck/cube builder</Link>,{' '}
             <Link to={'/hellscubes'}>cube resources</Link>,{' '}
             <Link to={'https://discord.com/channels/631288872814247966/1237418389480407061'}>
               rules
