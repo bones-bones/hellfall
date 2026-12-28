@@ -42,7 +42,7 @@ jobs:
           jq -n \
             --arg t "$FIREBASE_HOSTING_TARGET" \
             --arg p "$FIREBASE_HOSTING_PUBLIC" \
-            '{hosting: [{target: $t, public: $p, ignore: ["firebase.json", "**/.*", "**/node_modules/**"], rewrites: [{source: "**", destination: "/index.html"}]}]}' \
+            '{hosting: [{target: $t, public: $p, ignore: ["firebase.json", "**/.*", "**/node_modules/**"], redirects: [{source: "/api/:path*", destination: "https://api.hellfall.skeleton.club/api/:path", type: 302}], rewrites: [{source: "**", destination: "/index.html"}]}]}' \
             > firebase.json
           jq -n \
             --arg pid "$GCP_PROJECT_ID" \
