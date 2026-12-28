@@ -12,6 +12,8 @@ Core hellfall application. `/` is the daily front page (search + featured theme/
 
 Discord OAuth, Firestore APIs (tags, changesets, daily front pages), catalog, and search. Deploy to Cloud Run (or similar); set `REACT_APP_AUTH_API_URL` in the main app for login and `/api/*`.
 
+**Public API docs:** [`docs/api.md`](./docs/api.md) — canonical host `https://api.hellfall.skeleton.club` (legacy `https://api.skeleton.club` until DNS cutover). Also served at `GET /docs` on the API service.
+
 ## [shared](./packages/shared/)
 
 The types, glue, and data that is used by the UI and server
