@@ -12,6 +12,7 @@ build
 pics
 pics.zip
 *.md
+!docs/api.md
 .DS_Store
 .vscode
 .env*
