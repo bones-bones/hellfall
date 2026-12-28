@@ -11,13 +11,15 @@ import {
 } from '@hellfall/shared/utils';
 import { applyFromCollection, cardToFirestore } from '@hellfall/shared/utils/firestore';
 
-function makeCard(overrides: Partial<HCCard.SingleFaced> & { id: string; name: string }): HCCard.SingleFaced {
+function makeCard(
+  overrides: Partial<HCCard.AnySingleFaced> & { id: string; name: string }
+): HCCard.AnySingleFaced {
   return {
     object: HCObject.ObjectType.Card,
     kind: HCKind.Card,
     oracle_id: `oracle-${overrides.id}`,
     hcid: overrides.hcid ?? overrides.id,
-    set: (overrides.set ?? 'HC1') as SetCode,
+    set: (overrides.set ?? 'HLC') as SetCode,
     collector_number: overrides.collector_number ?? '1',
     layout: HCLayout.Normal,
     rarity: HCRarity.Common,
@@ -35,10 +37,12 @@ function makeCard(overrides: Partial<HCCard.SingleFaced> & { id: string; name: s
       commander: 'legal',
     },
     ...overrides,
-  } as HCCard.SingleFaced;
+  } as HCCard.AnySingleFaced;
 }
 
-function makeToken(overrides: Partial<HCCard.SingleFaced> & { id: string; name: string }): HCCard.SingleFaced {
+function makeToken(
+  overrides: Partial<HCCard.AnySingleFaced> & { id: string; name: string }
+): HCCard.AnySingleFaced {
   return makeCard({
     kind: HCKind.Token,
     set: 'HCT' as SetCode,
