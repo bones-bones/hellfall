@@ -83,9 +83,20 @@ export async function resolveGuildRoles(
   return { kind: 'ok', roles: guild.roles, nick: guild.nick };
 }
 
+/**
+ * Dev-only contributor session. Requires explicit `DEV_AUTH_BYPASS=true`.
+ * Never keyed off the default localhost AUTH_SERVER_URL — that misconfiguration
+ * previously authenticated every Cloud Run request as a contributor.
+ */
+function shouldUseDevAuthBypass(): boolean {
+  if (process.env.DEV_AUTH_BYPASS !== 'true') return false;
+  if (process.env.NODE_ENV === 'production' || process.env.K_SERVICE) return false;
+  return true;
+}
+
 /** Parse + verify the session cookie. Returns null if missing/invalid. */
 export async function getSession(req: HandlerRequest): Promise<SessionPayload | null> {
-  if (env.AUTH_SERVER_URL == 'http://localhost:3003') {
+  if (shouldUseDevAuthBypass()) {
     return DEFAULT_DEV_SESSION;
   }
 

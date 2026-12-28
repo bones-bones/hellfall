@@ -1,4 +1,5 @@
 import { HCCard, isManaCost } from '@hellfall/shared/types';
+import { isValidV4UUID } from '@hellfall/shared/utils';
 import { FACE_FIELDS } from './constants';
 import { ROOT_FIELD_CONFIGS } from './cardEditFields';
 import { parseFieldValue } from './parseFieldValue';
@@ -19,6 +20,9 @@ export function isFieldValueMissing(config: FieldConfig, value: string): boolean
 }
 
 export function getFieldFormatError(config: FieldConfig, value: string): string | undefined {
+  if (config.key === 'oracle_id' && value.trim() && !isValidV4UUID(value)) {
+    return 'Must be a valid v4 UUID';
+  }
   if (config.key === 'mana_cost' && value.trim() && !isManaCost(value.trim())) {
     return 'Must be brace tokens like {2}{B}{B} (optional // between faces)';
   }

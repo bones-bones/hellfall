@@ -36,23 +36,15 @@ import {
   sumFaceColors,
 } from './cardEditFields.ts';
 import { useSyncPendingChangesets } from '../../hooks/usePendingChangesets.ts';
+import { PillSearch } from '../../advanced/index.ts';
 import { EditFormState, FieldConfig, FieldConfigGroup, groupFieldConfigs } from './types.ts';
 import { addPendingFace } from './faces/addPendingFace.ts';
-import { FACE_FIELD_CONFIGS } from './constants.ts';
+import { FACE_FIELD_CONFIGS, isImageUrlKey } from './constants.ts';
 import { getInvalidFields, isFieldValueInvalid } from './fieldValidation.ts';
 import { ImageUploadControl, type ImageTarget } from './ImageUploadControl.tsx';
 import { RelatedPartsEditor } from './RelatedPartsEditor.tsx';
 import { parseFieldValue } from './parseFieldValue.ts';
 import { createCardDocumentChange, semiSplit } from '@hellfall/shared/utils';
-
-const IMAGE_URL_KEYS = new Set<ImageTarget['imageProp']>([
-  'image',
-  'still_image',
-  'rotated_image',
-  'print_image',
-  'still_print_image',
-  'rotated_print_image',
-]);
 
 /** Hidden on add-card form; still available when editing. */
 const CREATE_HIDDEN_ROOT_KEYS = new Set(['accepted_order']);
@@ -61,10 +53,6 @@ const ORACLE_TEXT_CHARS = [
   { char: '—', label: 'em dash' },
   { char: '•', label: 'bullet' },
 ] as const;
-
-function isImageUrlKey(key: string): key is ImageTarget['imageProp'] {
-  return IMAGE_URL_KEYS.has(key as ImageTarget['imageProp']);
-}
 
 export const CardEditPanel = ({
   card,
@@ -251,7 +239,6 @@ export const CardEditPanel = ({
             setRootField={setRootField}
             isCreate={isCreate}
             editableImages={isCreate}
-            allowInitialUpload={isCreate}
           />
 
           <SectionTitle>Face fields</SectionTitle>
@@ -299,10 +286,10 @@ export const CardEditPanel = ({
                   originals={original.faces[activeFace] ?? {}}
                   cardId={card.id}
                   faceIndex={activeFace}
+                  isMulti={isMulti}
                   rootImageUrl={form.root.image ?? ''}
                   cardName={form.root.name ?? ''}
                   editableImages={isCreate}
-                  allowInitialUpload={isCreate}
                   onChange={(key, v) => setFaceField(activeFace, key, v)}
                 />
               );
@@ -412,7 +399,6 @@ function RootFields({
   setRootField,
   isCreate = false,
   editableImages = false,
-  allowInitialUpload = false,
 }: {
   cardId?: string;
   form: EditFormState;
@@ -420,7 +406,6 @@ function RootFields({
   setRootField: (key: string, value: string) => void;
   isCreate?: boolean;
   editableImages?: boolean;
-  allowInitialUpload?: boolean;
 }) {
   const derivedColors = sumFaceColors(form.faces);
   const values = useMemo(
@@ -443,7 +428,6 @@ function RootFields({
             cardId={cardId}
             cardName={form.root.name ?? ''}
             editableImages={editableImages}
-            allowInitialUpload={allowInitialUpload}
             onChange={(key, v) => setRootField(key, v)}
           />
         );
@@ -458,10 +442,10 @@ function FieldGroup({
   originals,
   cardId,
   faceIndex,
+  isMulti = false,
   rootImageUrl,
   cardName,
   editableImages = false,
-  allowInitialUpload = false,
   onChange,
 }: {
   group: FieldConfigGroup;
@@ -469,17 +453,17 @@ function FieldGroup({
   originals: Record<string, string>;
   cardId?: string;
   faceIndex?: number;
+  isMulti?: boolean;
   rootImageUrl?: string;
   cardName?: string;
   editableImages?: boolean;
-  allowInitialUpload?: boolean;
   onChange: (key: string, value: string) => void;
 }) {
   const hasValues = group.fields.some(cfg => (values[cfg.key] ?? '').trim() !== '');
   const hasChanges = group.fields.some(
     cfg => (values[cfg.key] ?? '') !== (originals[cfg.key] ?? '')
   );
-  const [expanded, setExpanded] = useState(() => !group.collapsed || hasValues || hasChanges);
+  const [expanded, setExpanded] = useState(() => !group.collapsed);
 
   if (group.fields.length === 0) return null;
 
@@ -494,10 +478,10 @@ function FieldGroup({
           invalid={isFieldValueInvalid(cfg, values[cfg.key] ?? '')}
           cardId={cardId}
           faceIndex={faceIndex}
+          isMulti={isMulti}
           rootImageUrl={rootImageUrl}
           cardName={cardName}
           editableImages={editableImages}
-          allowInitialUpload={allowInitialUpload}
           onChange={v => onChange(cfg.key, v)}
         />
       ))}
@@ -525,6 +509,40 @@ function FieldGroup({
       </CollapseToggle>
       {expanded && fields}
     </CollapsedBlock>
+  );
+}
+
+function SemicolonListEditor({
+  id,
+  possibleValues,
+  value,
+  changed,
+  invalid,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  possibleValues?: readonly string[];
+  value: string;
+  changed: boolean;
+  invalid: boolean;
+  disabled?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const selected = useMemo(() => semiSplit(value), [value]);
+
+  return (
+    <PillSearch
+      id={id}
+      hideLabel
+      fullWidth
+      possibleValues={possibleValues}
+      values={selected}
+      disabled={disabled}
+      changed={changed}
+      invalid={invalid}
+      onChange={next => onChange(next.join(';'))}
+    />
   );
 }
 
@@ -647,10 +665,10 @@ function FieldEditor({
   invalid = false,
   cardId,
   faceIndex,
+  isMulti = false,
   rootImageUrl,
   cardName,
   editableImages = false,
-  allowInitialUpload = false,
   onChange,
 }: {
   config: FieldConfig;
@@ -659,27 +677,22 @@ function FieldEditor({
   invalid?: boolean;
   cardId?: string;
   faceIndex?: number;
-  /** Card-level image URL; used to lock side-1 image when it matches. */
+  isMulti?: boolean;
+  /** Card-level image URL; used to lock single-faced side-1 image when it matches. */
   rootImageUrl?: string;
   cardName?: string;
   /** Create mode: allow typing image URL fields that are normally upload-only. */
   editableImages?: boolean;
-  /** Create mode: show upload even when no GCS URL exists yet. */
-  allowInitialUpload?: boolean;
   onChange: (value: string) => void;
 }) {
   const [showExplanation, setShowExplanation] = useState(false);
   const fieldId = `field-${config.key}`;
   const isImageField = isImageUrlKey(config.key);
   const isReadOnly = config.readOnly === true && !(editableImages && isImageField);
-  // Side 1 image sharing the card URL is managed via the card-level Image URL upload.
+  // Single-faced side 1 image sharing the card URL is managed via the card-level Image URL upload.
   const side1SharesCardImage =
-    faceIndex === 0 && config.key === 'image' && !!rootImageUrl && value === rootImageUrl;
-  const canUpload =
-    !!cardId &&
-    isImageField &&
-    !side1SharesCardImage &&
-    (allowInitialUpload || value.includes('storage.googleapis.com'));
+    !isMulti && faceIndex === 0 && config.key === 'image' && !!rootImageUrl && value === rootImageUrl;
+  const canUpload = !!cardId && isImageField && !side1SharesCardImage;
   return (
     <FieldRow>
       <FormField orientation="vertical">
@@ -768,6 +781,16 @@ function FieldEditor({
               </option>
             ))}
           </StyledSelect>
+        ) : config.type === 'semicolon-list' ? (
+          <SemicolonListEditor
+            id={fieldId}
+            possibleValues={config.possibleValues}
+            value={value}
+            changed={changed}
+            invalid={invalid}
+            disabled={isReadOnly}
+            onChange={onChange}
+          />
         ) : config.type === 'multi-enum' && config.enumValues ? (
           <MultiEnumEditor
             id={fieldId}
@@ -804,19 +827,13 @@ function FieldEditor({
             cardId={cardId}
             compact
             cardName={cardName || undefined}
-            persistCanonicalUrl={allowInitialUpload}
+            persistCanonicalUrl
             target={{
               label: config.label,
               faceIndex,
               imageProp: config.key as ImageTarget['imageProp'],
             }}
-            onReplaced={url => {
-              if (allowInitialUpload) {
-                onChange(url);
-                return;
-              }
-              /* Edit: GCS object replaced in place; URL field stays read-only. */
-            }}
+            onReplaced={onChange}
           />
         )}
       </FormField>

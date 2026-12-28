@@ -31,7 +31,7 @@ export const isRelatedCard = (value: any): value is HCRelatedCard => {
         case 'persistent':
           return value === true;
         case 'count':
-          return typeof value == 'string' && (isInteger(value) || value == 'x');
+          return typeof value == 'string' && isInteger(value);
       }
       return (
         ['id', 'oracle_id', 'hcid', 'name', 'collector_number', 'type_line'].includes(prop) &&

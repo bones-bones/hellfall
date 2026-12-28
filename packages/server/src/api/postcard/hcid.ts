@@ -30,16 +30,21 @@ export async function findByHcid(
   return null;
 }
 
+/**
+ * Look up a unique Firestore card by `(name, set)`.
+ * Returns `null` when 0 or multiple cards share the name in that set,
+ * since duplicate names are allowed and ambiguous without an `hcid`.
+ */
 export async function findByNameAndSet(
   cardsCol: cardsCollection,
   name: string,
   set: string
 ): Promise<DocumentSnapshot | null> {
   const matches = await cardsCol.where('name', '==', name).where('set', '==', set).limit(2).get();
-  if (matches.size > 1) {
-    throw new Error(`multiple Firestore cards share name ${name} in set ${set}`);
+  if (matches.size !== 1) {
+    return null;
   }
-  return matches.docs[0] ?? null;
+  return matches.docs[0];
 }
 
 function catalogMaxNumericHcid(): number {

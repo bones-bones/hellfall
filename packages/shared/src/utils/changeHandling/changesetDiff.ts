@@ -17,7 +17,8 @@ function formatRelatedCardDisplay(part: HCRelatedCard): string {
       ? `, ${part.set} #${part.collector_number}`
       : '';
   const componentLine = component ? ` (${component})` : '';
-  return `${part.name}${setLine}${componentLine}`;
+  const countLine = part.count ? ` ×${part.count}` : '';
+  return `${part.name}${setLine}${componentLine}${countLine}`;
 }
 
 function readAllPartsDisplayValue(card: HCCard.Any, change: allPartsChange): unknown {

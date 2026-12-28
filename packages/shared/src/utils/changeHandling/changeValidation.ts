@@ -104,6 +104,10 @@ export const rootValueErrorMessage = <T extends changeType, K extends rootChange
       return isLegalitiesField(value)
         ? undefined
         : `invalid change: ${JSON.stringify(value)} is not a valid legalities object`;
+    case 'oracle_id':
+      return typeof value == 'string' && isValidV4UUID(value)
+        ? undefined
+        : `invalid change: ${JSON.stringify(value)} is not a valid oracle_id`;
     case 'id_is_scryfall':
     case 'oracle_id_is_scryfall':
     case 'not_directly_draftable':

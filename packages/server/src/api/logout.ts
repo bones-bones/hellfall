@@ -1,4 +1,5 @@
 import { env, withCors, HandlerRequest, HandlerResponse } from './lib';
+import { safeRedirectUrl } from './lib/safeRedirect.ts';
 
 export const logoutHandler = (req: HandlerRequest, res: HandlerResponse): void => {
   if (req.method !== 'GET' && req.method !== 'POST') {
@@ -14,7 +15,7 @@ export const logoutHandler = (req: HandlerRequest, res: HandlerResponse): void =
   res.setHeader('Set-Cookie', clearCookie);
   Object.entries(withCors({}, req)).forEach(([k, v]) => res.setHeader(k, v));
 
-  const redirect = typeof req.query?.redirect === 'string' ? req.query.redirect : env.FRONTEND_URL;
+  const redirect = safeRedirectUrl(req.query?.redirect, env.FRONTEND_URL);
   res.writeHead(302, { Location: redirect });
   res.end();
 };

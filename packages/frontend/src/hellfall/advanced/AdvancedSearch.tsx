@@ -22,7 +22,8 @@ import { HCSearchColors } from '@hellfall/shared/types';
 import { looseOpList, looseOpType } from '@hellfall/shared/filters';
 import { ControlBar } from '../search-controls/ControlBar.tsx';
 import { backendToDisplaySetCode, extraSetList, normalizeText } from '@hellfall/shared/utils';
-import { creatorsData, pipsData, tagsData, typesData } from '@hellfall/shared/data';
+import { creatorsData, pipsData, tagsData } from '@hellfall/shared/data';
+import { SEARCH_TYPE_OPTIONS } from '../typeOptions';
 import { createStyles } from '@workday/canvas-kit-styling';
 import {
   createStyledDiv,
@@ -332,7 +333,7 @@ export const AdvancedSearch = () => {
           />
           <PillSearch
             label={'Type'}
-            possibleValues={typesData.data}
+            possibleValues={SEARCH_TYPE_OPTIONS}
             values={typeSearch}
             onChange={setTypeSearch}
           />
@@ -432,19 +433,14 @@ export const AdvancedSearch = () => {
               'HCC',
               'HCP',
               'HC7',
-              'HC7.0',
-              'HC7.1',
               'HCK',
               'HC8',
-              'HC8.0',
-              'HC8.1',
               'HCJ',
               'HKL',
               'HC9',
-              'HC9.0',
-              'HC9.1',
               'SOH',
               'PL1',
+              'BAR',
               'SCL',
               'HDH',
             ]}
@@ -619,7 +615,7 @@ export const AdvancedSearch = () => {
       <StartButton
         colors={inputButtonColors}
         // cs={startButton}
-        to={localQuery ? `/?q=${encodeURIComponent(localQuery)}` : '/'}
+        to={localQuery ? `/search?q=${encodeURIComponent(localQuery)}` : '/search'}
         onClick={(e: React.MouseEvent) => {
           if (!(e.button === 1 || e.metaKey || e.ctrlKey)) {
             setInputUnique(defaultUnique);

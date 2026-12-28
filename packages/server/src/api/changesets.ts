@@ -9,6 +9,7 @@ import {
   requireJudgeAuth,
   requireReviewerAuth,
 } from './lib';
+import { BodyTooLargeError, readJsonBody } from './lib/readJsonBody.ts';
 import { recardCardChangeset } from '../lib/cardAudit.ts';
 import {
   anyChange,
@@ -125,13 +126,6 @@ function isRulingsOnlyChanges(changes: unknown): boolean {
   );
 }
 
-async function readJsonBody(req: HandlerRequest): Promise<unknown> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of req) chunks.push(chunk);
-  const body = Buffer.concat(chunks).toString('utf-8');
-  return body ? JSON.parse(body) : {};
-}
-
 /** GET /api/changesets — list changesets, filterable by ?status= and ?cardId= */
 async function listChangesets(req: HandlerRequest, res: HandlerResponse): Promise<void> {
   const auth = await requireReviewerAuth(req, res, true);
@@ -179,7 +173,12 @@ async function createChangeset(req: HandlerRequest, res: HandlerResponse): Promi
   let body: { cardId?: string; changes?: unknown; comment?: string };
   try {
     body = (await readJsonBody(req)) as typeof body;
-  } catch {
+  } catch (err) {
+    if (err instanceof BodyTooLargeError) {
+      res.statusCode = 413;
+      res.end(JSON.stringify({ ok: false, reason: 'body_too_large' }));
+      return;
+    }
     res.statusCode = 400;
     res.end(JSON.stringify({ ok: false, reason: 'invalid_json' }));
     return;
@@ -430,7 +429,7 @@ async function acceptCardDocumentChangeset(
 
     const relatedMap = await fetchRelatedCardsFromCollection(newCard, cardsCol);
     await ensureRelatedPartsResolved(newCard, relatedMap, cardsCol);
-    updateParts(newCard, relatedMap);
+    updateParts(newCard, relatedMap, { bidirectionalTokens: true });
     cleanParts(newCard, relatedMap);
 
     await cardRef.set({
@@ -438,12 +437,15 @@ async function acceptCardDocumentChangeset(
       last_modified: FieldValue.serverTimestamp(),
     });
     await Promise.all(
-      relatedMap.cards().map(related =>
-        cardsCol.doc(related.id).set({
-          ...cardToFirestore(related),
-          last_modified: FieldValue.serverTimestamp(),
-        })
-      )
+      relatedMap
+        .cards()
+        .filter(related => related.id !== newCard.id)
+        .map(related =>
+          cardsCol.doc(related.id).set({
+            ...cardToFirestore(related),
+            last_modified: FieldValue.serverTimestamp(),
+          })
+        )
     );
   } else {
     const fire = (await cardRef.get()).data();
@@ -471,7 +473,10 @@ async function acceptCardDocumentChangeset(
 
     const relatedMap = await fetchRelatedCardsFromCollection(card, cardsCol);
     await Promise.all(
-      relatedMap.cards().map(async related => {
+      relatedMap
+        .cards()
+        .filter(related => related.id !== card.id)
+        .map(async related => {
         if (!related.all_parts?.length) return;
         const nextParts = related.all_parts.filter(part => part.id !== card.id);
         if (nextParts.length === related.all_parts.length) return;

@@ -1,5 +1,6 @@
 import { FieldValue, Firestore, QueryDocumentSnapshot } from '@google-cloud/firestore';
 import { withCors, env, HandlerRequest, HandlerResponse, requireDatabaseRoleAuth } from './lib';
+import { BodyTooLargeError, readJsonBody } from './lib/readJsonBody.ts';
 import { listCardChangesets, recardCardChangeset } from '../lib/cardAudit.ts';
 import { HCCard } from '@hellfall/shared/types';
 import {
@@ -21,30 +22,6 @@ const cardsCol: cardsCollection = db.collection(env.FIRESTORE_CARDS_COLLECTION);
 const changesetsCol: changesetCollection = db.collection(
   env.FIRESTORE_CHANGESETS_COLLECTION
 ) as changesetCollection;
-
-// const EMPTY_TAG_SEED = {
-//   baseTags: [] as string[],
-//   added: [] as string[],
-//   removed: [] as string[],
-//   tags: [] as string[],
-// };
-
-/** If `cards/{id}` is missing, create empty tag fields (merge-safe). Returns latest snapshot. */
-// async function getOrSeedCardDoc(docRef: DocumentReference): Promise<DocumentSnapshot> {
-//   let snap = await docRef.get();
-//   if (!snap.exists) {
-//     await docRef.set(EMPTY_TAG_SEED, { merge: true });
-//     snap = await docRef.get();
-//   }
-//   return snap;
-// }
-
-async function readJsonBody(req: HandlerRequest): Promise<unknown> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of req) chunks.push(chunk);
-  const body = Buffer.concat(chunks).toString('utf-8');
-  return body ? JSON.parse(body) : {};
-}
 
 export const tagChangesMatch = (value1: anyChange, value2: anyChange): boolean =>
   value1.location == 'tag' && value2.location == 'tag' && value1.full_tag == value2.full_tag;
@@ -142,7 +119,12 @@ export const cardTagsHandler = async (
           res.end(JSON.stringify({ ok: false, reason: 'invalid_json' }));
           return;
         }
-      } catch {
+      } catch (err) {
+        if (err instanceof BodyTooLargeError) {
+          res.statusCode = 413;
+          res.end(JSON.stringify({ ok: false, reason: 'body_too_large' }));
+          return;
+        }
         res.statusCode = 400;
         res.end(JSON.stringify({ ok: false, reason: 'invalid_json' }));
         return;

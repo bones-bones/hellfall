@@ -198,6 +198,7 @@ const setPropRecord = {
   filename: 'filename',
   ready_for_autofill: 'ready_for_autofill',
   include_lands: 'include_lands',
+  mpc_link_text: 'mpc_link_text',
   toJSON: 'toJSON',
 } as const satisfies Record<setPropType, string>;
 export const setPropOrder: setPropType[] = Object.values(setPropRecord);

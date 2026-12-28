@@ -74,6 +74,11 @@ export const env = {
     return process.env.FIRESTORE_CHANGESETS_COLLECTION?.trim() || 'changesets';
   },
 
+  /** Collection for daily front-page configs (theme + 6 cards). */
+  get FIRESTORE_FRONTPAGES_COLLECTION(): string {
+    return process.env.FIRESTORE_FRONTPAGES_COLLECTION?.trim() || 'frontPages';
+  },
+
   /** Discord role ID for admin actions (accept/reject changesets). */
   get DISCORD_ADMIN_ROLE_ID(): string {
     return process.env.DISCORD_ADMIN_ROLE_ID?.trim() || '';

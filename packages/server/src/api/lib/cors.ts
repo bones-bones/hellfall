@@ -17,7 +17,7 @@ export function getAllowedOrigin(): string {
 }
 
 /** Allowed for local dev: reflect request origin so any localhost port works. */
-function isLocalhostOrigin(origin: string | undefined): boolean {
+export function isLocalhostOrigin(origin: string | undefined): boolean {
   if (!origin || typeof origin !== 'string') return false;
   try {
     const u = new URL(origin);
@@ -27,16 +27,21 @@ function isLocalhostOrigin(origin: string | undefined): boolean {
   }
 }
 
-function isConfiguredAllowedOrigin(origin: string | undefined): boolean {
+export function isConfiguredAllowedOrigin(origin: string | undefined): boolean {
   if (!origin) return false;
   if (origin === getAllowedOrigin()) return true;
   return HARDCODED_CORS_ORIGINS.has(origin);
 }
 
+function allowLocalhostCorsReflection(): boolean {
+  // Never reflect arbitrary localhost origins with credentials in Cloud Run / production.
+  return process.env.NODE_ENV !== 'production' && !process.env.K_SERVICE;
+}
+
 /** Origin to use for CORS: localhost (dev), or request origin if on the allowlist, else FRONTEND_URL origin. */
 export function getCorsOrigin(req: IncomingMessage): string {
   const origin = req.headers.origin;
-  if (isLocalhostOrigin(origin)) return origin as string;
+  if (allowLocalhostCorsReflection() && isLocalhostOrigin(origin)) return origin as string;
   if (origin && isConfiguredAllowedOrigin(origin)) return origin;
   return getAllowedOrigin();
 }
@@ -50,7 +55,7 @@ export function withCors(
     ...headers,
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Credentials': 'true',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
   };
 }

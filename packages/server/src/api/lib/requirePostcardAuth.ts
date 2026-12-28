@@ -12,6 +12,7 @@ function bearerToken(req: HandlerRequest): string | null {
 function tokensMatch(expected: string, provided: string): boolean {
   const a = Buffer.from(expected);
   const b = Buffer.from(provided);
+  if (a.length !== b.length) return false;
   return timingSafeEqual(a, b);
 }
 

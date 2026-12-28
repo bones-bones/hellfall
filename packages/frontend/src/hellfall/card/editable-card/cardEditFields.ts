@@ -6,6 +6,7 @@ import {
   HCColors,
   HCFinish,
   HCFrame,
+  HCFrameEffect,
   HCImageStatus,
   HCKind,
   HCLayout,
@@ -19,6 +20,7 @@ import {
   relatedComponent,
   relatedComponentList,
 } from '@hellfall/shared/types';
+import { artistsData, creatorsData, keywordsData } from '@hellfall/shared/data';
 import {
   anyChange,
   applyChanges,
@@ -44,7 +46,7 @@ import { getFieldConfigs } from './types';
 import { isFaceChangeable } from './faces/isFaceChangeable';
 import { isFaceDeletable } from './faces/isFaceDeleteable';
 import { parseFieldValue } from './parseFieldValue';
-import { FACE_FIELDS } from './constants';
+import { FACE_FIELDS, isImageUrlKey } from './constants';
 
 /**
  * Card-level edit fields.
@@ -55,6 +57,7 @@ export const ROOT_FIELD_ENTRIES: FieldConfigEntry[] = [
   { key: 'name', label: 'Name', type: 'string' },
   { key: 'set', label: 'Set', type: 'string' },
   { key: 'accepted_order', label: 'Accepted #', type: 'string' },
+  { key: 'collector_number', label: 'Collector #', type: 'string' },
   { key: 'mana_value', label: 'Mana Value', type: 'number' },
   {
     key: 'colors',
@@ -65,8 +68,18 @@ export const ROOT_FIELD_ENTRIES: FieldConfigEntry[] = [
     explanation: 'Sum of side colors (edit colors on each face).',
   },
   { key: 'image', label: 'Image URL', type: 'string', readOnly: true },
-  { key: 'creators', label: 'Creators', type: 'semicolon-list' },
-  { key: 'artists', label: 'Artists', type: 'semicolon-list' },
+  {
+    key: 'creators',
+    label: 'Creators',
+    type: 'semicolon-list',
+    possibleValues: creatorsData.data,
+  },
+  {
+    key: 'artists',
+    label: 'Artists',
+    type: 'semicolon-list',
+    possibleValues: artistsData.data,
+  },
   {
     key: 'legalities',
     label: 'Legality',
@@ -76,6 +89,13 @@ export const ROOT_FIELD_ENTRIES: FieldConfigEntry[] = [
   { key: 'rulings', label: 'Rulings', type: 'textarea' },
 
   { section: 'Optional', collapsed: true },
+  {
+    key: 'oracle_id',
+    label: 'Oracle ID',
+    type: 'string',
+    required: true,
+    explanation: 'UUID shared across all printings of the same card.',
+  },
   { key: 'flavor_name', label: 'Flavor Name', type: 'string' },
   { key: 'export_name', label: 'Export Name', type: 'string' },
   { key: 'rarity', label: 'Rarity', type: 'enum', enumValues: Object.values(HCRarity) },
@@ -124,8 +144,18 @@ export const ROOT_FIELD_ENTRIES: FieldConfigEntry[] = [
     enumValues: Object.values(HCBorderColor),
   },
   { key: 'frame', label: 'Frame', type: 'enum', enumValues: Object.values(HCFrame) },
-  { key: 'frame_effects', label: 'Frame Effects', type: 'semicolon-list' },
-  { key: 'keywords', label: 'Keywords', type: 'semicolon-list' },
+  {
+    key: 'frame_effects',
+    label: 'Frame Effects',
+    type: 'semicolon-list',
+    possibleValues: Object.values(HCFrameEffect),
+  },
+  {
+    key: 'keywords',
+    label: 'Keywords',
+    type: 'semicolon-list',
+    possibleValues: keywordsData.data,
+  },
   { key: 'not_directly_draftable', label: 'Not Directly Draftable', type: 'boolean' },
   { key: 'has_draft_partners', label: 'Has Draft Partners', type: 'boolean' },
 ];
@@ -195,8 +225,17 @@ export function defaultRelatedComponent(card: HCCard.Any): relatedComponent {
   return 'token';
 }
 
-export function relatedPartFromCard(card: HCCard.Any, component: relatedComponent): HCRelatedCard {
-  return cardToRelatedCard(card, component);
+export function relatedPartFromCard(
+  card: HCCard.Any,
+  component: relatedComponent,
+  count?: string
+): HCRelatedCard {
+  const part = cardToRelatedCard(card, component);
+  const trimmed = count?.trim();
+  if (trimmed) {
+    part.count = trimmed;
+  }
+  return part;
 }
 
 function relatedPartsEqual(a: HCRelatedCard, b: HCRelatedCard): boolean {
@@ -225,7 +264,7 @@ export function buildEditFormState(card: HCCard.Any): EditFormState {
 }
 
 function isRootChangeable(key: string): key is rootChangeablePropType<'add'> {
-  return ROOT_FIELD_CONFIGS.some(cfg => cfg.key === key && !cfg.readOnly);
+  return ROOT_FIELD_CONFIGS.some(cfg => cfg.key === key && (!cfg.readOnly || isImageUrlKey(key)));
 }
 
 function isRootDeletable(key: string): key is rootChangeablePropType<'delete'> {
@@ -323,7 +362,7 @@ export function buildChangesFromForm(
   const changes: anyChange[] = [];
 
   for (const cfg of ROOT_FIELD_CONFIGS) {
-    if (cfg.readOnly) continue;
+    if (cfg.readOnly && !isImageUrlKey(cfg.key)) continue;
     const before = original.root[cfg.key] ?? '';
     const after = current.root[cfg.key] ?? '';
     if (before === after) continue;
@@ -349,7 +388,7 @@ export function buildChangesFromForm(
     const origFace = original.faces[i] ?? {};
     const currFace = current.faces[i] ?? {};
     for (const cfg of FACE_FIELDS) {
-      if (cfg.readOnly) continue;
+      if (cfg.readOnly && !isImageUrlKey(cfg.key)) continue;
       const before = origFace[cfg.key] ?? '';
       const after = currFace[cfg.key] ?? '';
       if (before === after) continue;

@@ -16,7 +16,7 @@ import {
 import { useSearchResults } from './hooks/useSearchResults.ts';
 import { ControlBar } from './search-controls/ControlBar.tsx';
 import { CHUNK_SIZE } from './constants.ts';
-import { useUpdateURL } from './hooks/useUrlSync.ts';
+import { useUpdateURL, useUrlSync } from './hooks/useUrlSync.ts';
 import { getOtherNames, toFaces, toPlainText } from '@hellfall/shared/utils';
 import { SearchBar } from './search-controls/SearchBar.tsx';
 import { ActiveCardPanel } from './ActiveCardPanel.tsx';
@@ -34,6 +34,7 @@ export const HellFall = () => {
   const invalids = useAtomValue(invalidAtom);
   const query = useAtomValue(queryAtom);
 
+  useUrlSync();
   useUpdateURL();
 
   const setActiveCard = useSetAtom(activeCardAtom);

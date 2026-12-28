@@ -266,7 +266,9 @@ export const HellfallCard = ({
                   {displayCard.creators.map((creator, i, ar) => (
                     <span key={creator}>
                       <Link
-                        to={`/?${new URLSearchParams([['q', `creator="${creator}"`]]).toString()}`}
+                        to={`/search?${new URLSearchParams([
+                          ['q', `creator="${creator}"`],
+                        ]).toString()}`}
                         target="_blank"
                       >
                         {creator}
@@ -282,7 +284,9 @@ export const HellfallCard = ({
                   {displayCard.artists.map((artist, i, ar) => (
                     <span key={artist}>
                       <Link
-                        to={`/?${new URLSearchParams([['q', `artist="${artist}"`]]).toString()}`}
+                        to={`/search?${new URLSearchParams([
+                          ['q', `artist="${artist}"`],
+                        ]).toString()}`}
                         target="_blank"
                       >
                         {artist}
@@ -300,7 +304,7 @@ export const HellfallCard = ({
                 <SmallText key="oracle_id">
                   Oracle Id:{' '}
                   <Link
-                    to={`/?${new URLSearchParams([
+                    to={`/search?${new URLSearchParams([
                       ['q', `oracleid:${displayCard.oracle_id}`],
                     ]).toString()}`}
                     target="_blank"

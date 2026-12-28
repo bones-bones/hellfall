@@ -1,4 +1,5 @@
 import { withCors, HandlerRequest, HandlerResponse } from './lib';
+import { BodyTooLargeError, readJsonBody } from './lib/readJsonBody.ts';
 import { combineAndWinnowSorts, parseSearchQuery, searchCards } from '@hellfall/shared/filters';
 import { HCCard, SetCode } from '@hellfall/shared/types';
 import {
@@ -31,12 +32,6 @@ export const searchFormatEquivs: Record<string, searchFormatType> = {
   tabletop: 'tabletopsimulator',
   simulator: 'tabletopsimulator',
 };
-async function readJsonBody(req: HandlerRequest): Promise<unknown> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of req) chunks.push(chunk);
-  const body = Buffer.concat(chunks).toString('utf-8');
-  return body ? JSON.parse(body) : {};
-}
 
 const stripDoubleSpaces = (text: string): string =>
   text.includes('  ') ? stripDoubleSpaces(text.replaceAll('  ', ' ')) : text;
@@ -91,6 +86,16 @@ const formatSearchResult = (
 
 export async function searchHandler(req: HandlerRequest, res: HandlerResponse, isRandom?: boolean) {
   try {
+    const allowed = isRandom ? req.method === 'GET' || req.method === 'POST' : req.method === 'GET';
+    if (!allowed) {
+      const headers = withCors({ 'Content-Type': 'application/json' }, req);
+      Object.entries(headers).forEach(([k, v]) => res.setHeader(k, v));
+      res.statusCode = 405;
+      res.setHeader('Allow', isRandom ? 'GET, POST' : 'GET');
+      res.end();
+      return;
+    }
+
     const intForm =
       (typeof req.query?.format == 'string' ? req.query?.format : req.query?.format?.[0]) ?? 'json';
     const format = searchFormats.includes(intForm as searchFormatType)
@@ -122,7 +127,21 @@ export async function searchHandler(req: HandlerRequest, res: HandlerResponse, i
       random: Boolean(isRandom),
     });
     if (isRandom) {
-      const body = (await readJsonBody(req)) as RandomBody;
+      let body: RandomBody = {};
+      if (req.method === 'POST') {
+        try {
+          body = (await readJsonBody(req)) as RandomBody;
+        } catch (err) {
+          if (err instanceof BodyTooLargeError) {
+            res.statusCode = 413;
+            res.end(JSON.stringify({ ok: false, reason: 'body_too_large' }));
+            return;
+          }
+          res.statusCode = 400;
+          res.end(JSON.stringify({ ok: false, reason: 'invalid_json' }));
+          return;
+        }
+      }
       if (!results.length) {
         res.statusCode = 404;
         res.end(JSON.stringify({ ok: false, reason: 'no_cards_found' }));

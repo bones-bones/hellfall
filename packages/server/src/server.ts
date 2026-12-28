@@ -1,16 +1,20 @@
 import 'dotenv/config';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { parse as parseUrl } from 'node:url';
+import { assertProductionEnv } from './api/lib/assertProductionEnv.ts';
 import { withCors } from './api/lib/cors.ts';
 import type { HandlerRequest, HandlerResponse } from './api/lib/types.ts';
+
+assertProductionEnv();
 import { tagHandler } from './api/tag.ts';
-import { watchwolfHandler } from './api/watchwolf.ts';
 import { loginHandler } from './api/discord/login.ts';
 import { callbackHandler } from './api/discord/callback.ts';
 import { doneHandler } from './api/discord/done.ts';
 import { cardTagsHandler } from './api/cardTags.ts';
+import { cardRulingsHandler } from './api/cardRulings.ts';
 import { searchHandler } from './api/search.ts';
 import { changesetsHandler } from './api/changesets.ts';
+import { frontPagesHandler } from './api/frontPages.ts';
 import {
   catalogSyncHandler,
   catalogSyncStatusHandler,
@@ -39,7 +43,6 @@ const routes: Record<string, (req: HandlerRequest, res: HandlerResponse) => void
     '/api/me': meHandler,
     '/api/logout': logoutHandler,
     '/api/tag': tagHandler,
-    '/api/watchwolf': watchwolfHandler,
     '/api/discord/login': loginHandler,
     '/api/discord/callback': callbackHandler,
     '/api/discord/done': doneHandler,
@@ -49,6 +52,7 @@ const routes: Record<string, (req: HandlerRequest, res: HandlerResponse) => void
 
 const CARD_API_PREFIX = '/api/cards/';
 const CHANGESETS_PREFIX = '/api/changesets';
+const FRONTPAGE_PREFIX = '/api/frontpage';
 const CATALOG_SYNC_PREFIX = '/api/admin/catalog/sync';
 
 function parseCatalogSyncPath(path: string): { jobId: string; action: 'status' | 'run' } | null {
@@ -95,6 +99,14 @@ function parseCardTagsPath(
   return { cardId, tag, audit: false };
 }
 
+function parseCardRulingsPath(path: string): string | null {
+  if (!path.startsWith(CARD_API_PREFIX)) return null;
+  const rest = path.slice(CARD_API_PREFIX.length);
+  const parts = rest.split('/').filter(Boolean);
+  if (parts.length !== 2 || parts[1] !== 'rulings') return null;
+  return parts[0];
+}
+
 function parseQuery(search: string | null): Record<string, string | string[]> {
   if (!search) return {};
   const params = new URLSearchParams(search);
@@ -133,6 +145,12 @@ createServer(async (incoming: IncomingMessage, res: ServerResponse) => {
       return;
     }
 
+    if (path === FRONTPAGE_PREFIX || path.startsWith(FRONTPAGE_PREFIX + '/')) {
+      const rest = path.slice(FRONTPAGE_PREFIX.length).replace(/^\//, '');
+      await frontPagesHandler(req, res as HandlerResponse, rest);
+      return;
+    }
+
     const catalogSync = parseCatalogSyncPath(path);
     if (catalogSync) {
       if (catalogSync.action === 'run') {
@@ -158,6 +176,12 @@ createServer(async (incoming: IncomingMessage, res: ServerResponse) => {
         // cardTagsParams.tag,
         cardTagsParams.audit
       );
+      return;
+    }
+
+    const cardRulingsId = parseCardRulingsPath(path);
+    if (cardRulingsId) {
+      await cardRulingsHandler(req, res as HandlerResponse, cardRulingsId);
       return;
     }
 

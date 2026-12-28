@@ -19,9 +19,12 @@ export const HellStart = () => {
           id={entry.id}
           name={entry.name.split(' - ')[0]}
           otherNames={[]}
-          imgLinkUrl={`/?q=tag%3D${encodeURIComponent(entry.tags![0])}+set%3DHCJ`}
+          imgLinkUrl={`/search?q=tag%3D${encodeURIComponent(entry.tags![0])}+set%3DHCJ`}
           onClick={() => {
-            window.open(`/?q=tag%3D${encodeURIComponent(entry.tags![0])}+set%3DHCJ`, '_blank');
+            window.open(
+              `/search?q=tag%3D${encodeURIComponent(entry.tags![0])}+set%3DHCJ`,
+              '_blank'
+            );
           }}
           onClickTitle={(event: React.MouseEvent) => {
             if (event.button === 1 || event.metaKey || event.ctrlKey) {

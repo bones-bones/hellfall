@@ -29,15 +29,18 @@ export const applyFromCollection = async (
 
   await ensureRelatedPartsResolved(card, allRelatedMap, cardsCol);
 
-  updateParts(card, allRelatedMap);
-  cleanParts(card, oldRelatedMap);
+  updateParts(card, allRelatedMap, { bidirectionalTokens: true });
+  cleanParts(card, allRelatedMap);
 
   await Promise.all(
-    allRelatedMap.cards().map(related =>
-      cardsCol.doc(related.id).set({
-        ...cardToFirestore(related),
-        last_modified: FieldValue.serverTimestamp(),
-      })
-    )
+    allRelatedMap
+      .cards()
+      .filter(related => related.id !== card.id)
+      .map(related =>
+        cardsCol.doc(related.id).set({
+          ...cardToFirestore(related),
+          last_modified: FieldValue.serverTimestamp(),
+        })
+      )
   );
 };

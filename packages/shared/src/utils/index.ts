@@ -9,4 +9,5 @@ export * from './tts';
 export * from './setDateHandling';
 export * from './cubeList';
 export * from './changeHandling';
+export * from './frontPage';
 export * from './pipsAndColors';

@@ -68,6 +68,8 @@ export const allSetsList = [
   'HCV_SCL',
   'HDH',
   'HCV_HDH',
+  'HDH_1',
+  'HDH_2',
   'SCL_04',
   'HBB_SCL',
   'SCL_05',
@@ -89,8 +91,20 @@ export const allSetsList = [
   'SCL_18',
   'SCL_19',
   'SCL_20',
+  'SCL_21',
+  'SCL_22',
+  'SCL_23',
+  'SCL_24',
+  'SCL_25',
+  'SCL_26',
+  'SCL_27',
+  'SCL_28',
+  'SCL_29',
+  'SCL_30',
   'PL1',
   'HCV_PL1',
+  'BAR',
+  'HCV_BAR',
   'HCV',
   'HCT',
   'HBB',
@@ -161,8 +175,16 @@ export const setPageOrder = [
   'HKL',
   'HCV_SCL',
   'HBB_SCL',
-  'HCV_PL1',
-  'PL1',
+  'SCL_30',
+  'SCL_29',
+  'SCL_28',
+  'SCL_27',
+  'SCL_26',
+  'SCL_25',
+  'SCL_24',
+  'SCL_23',
+  'SCL_22',
+  'SCL_21',
   'SCL_20',
   'SCL_19',
   'SCL_18',
@@ -184,6 +206,8 @@ export const setPageOrder = [
   'SCL_02',
   'SCL_01',
   'SCL',
+  'HDH_2',
+  'HDH_1',
   'HCV_HDH',
   'HDH',
   'HCV_SOH',
@@ -193,6 +217,10 @@ export const setPageOrder = [
   'HC9_1',
   'HC9_0',
   'HC9',
+  'HCV_PL1',
+  'PL1',
+  'HCV_BAR',
+  'BAR',
   'All',
 ];
 
@@ -309,6 +337,10 @@ export type HCSet = HCObject.Object<HCObject.ObjectType.Set> & {
    * Whether to include lands in the MPC autofill
    */
   include_lands?: boolean;
+  /**
+   * This tracks if a set has been completed, and this can be requested in discord.
+   */
+  mpc_link_text?: string;
   /**
    * Custom JSON serialization to ensure consistent property order.
    * This method is automatically called by JSON.stringify().

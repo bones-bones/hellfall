@@ -234,6 +234,17 @@
       "no_shadow": true
     },
     {
+      "filename": "colorIndicators/hybrid/BYellow.svg",
+      "symbol": "CI-BYellow",
+      "english": "Color Indicator: Black and Yellow",
+      "represents_mana": false,
+      "colors": [
+        "B",
+        "Yellow"
+      ],
+      "no_shadow": true
+    },
+    {
       "filename": "colorIndicators/tribrid/GWU.svg",
       "symbol": "CI-GWU",
       "english": "Color Indicator: Green, White, and Blue",
@@ -1409,6 +1420,26 @@
       "mana_value": 1,
       "colors": [
         "C"
+      ]
+    },
+    {
+      "filename": "mono/effects/Cranberry.png",
+      "symbol": "Cranberry",
+      "english": "one red mana that can be spent twice on spiders",
+      "represents_mana": true,
+      "mana_value": 1,
+      "colors": [
+        "R"
+      ]
+    },
+    {
+      "filename": "mono/effects/giftB.png",
+      "symbol": "giftB",
+      "english": "one black mana or a gift for your opponent",
+      "represents_mana": true,
+      "mana_value": 1,
+      "colors": [
+        "B"
       ]
     },
     {
@@ -3349,7 +3380,7 @@
     },
     {
       "filename": "symbols/additional/devilT.png",
-      "symbol": "devilT",
+      "symbol": "DevilT",
       "english": "tap a permanent you don't control.",
       "represents_mana": false
     },
@@ -3578,48 +3609,83 @@
     {
       "filename": "symbols/emoji/hypermaro.png",
       "symbol": "hypermaro",
-      "english": "hypermaro",
+      "english": "Hypermaro",
       "represents_mana": false,
       "no_shadow": true
     },
     {
       "filename": "symbols/emoji/karn.png",
       "symbol": "karn",
-      "english": "karn",
+      "english": "Karn",
+      "represents_mana": false,
+      "no_shadow": true
+    },
+    {
+      "filename": "symbols/emoji/SleepingMossHedron.png",
+      "symbol": "SleepingMossHedron",
+      "english": "Zz",
+      "represents_mana": false,
+      "no_shadow": true
+    },
+    {
+      "filename": "symbols/emoji/wordy.png",
+      "symbol": "wordy",
+      "english": "Wordy!",
+      "represents_mana": false,
+      "no_shadow": true
+    },
+    {
+      "filename": "symbols/emoji/urabrask_hit.png",
+      "symbol": "urabraskHit",
+      "english": "Urabrask Hit",
+      "represents_mana": false,
+      "no_shadow": true
+    },
+    {
+      "filename": "symbols/emoji/freakypizza.png",
+      "symbol": "freakypizza",
+      "english": "Freaky Pizza",
       "represents_mana": false,
       "no_shadow": true
     },
     {
       "filename": "symbols/emoji/moyai.png",
       "symbol": "moyai",
-      "english": "moyai",
+      "english": "Moyai",
       "represents_mana": false,
       "no_shadow": true
     },
     {
       "filename": "symbols/emoji/dreadmaw.png",
       "symbol": "dreadmaw",
-      "english": "dreadmaw",
+      "english": "Dreadmaw",
       "represents_mana": false,
       "no_shadow": true
     },
     {
       "filename": "symbols/emoji/Mummy.png",
       "symbol": "mummy",
-      "english": "mummy",
+      "english": "Mummy",
       "represents_mana": false,
       "no_shadow": true
     },
     {
       "filename": "symbols/emoji/hotdog.png",
       "symbol": "hotdog",
-      "english": "hotdog",
+      "english": "one hotdog mana",
       "no_shadow": true
     },
     {
       "filename": "symbols/emoji/happylandeline.png",
       "symbol": "happylandeline",
       "english": "happylandeline",
+      "represents_mana": false,
+      "no_shadow": true
+    },
+    {
+      "filename": "symbols/emoji/gravetrolling.png",
+      "symbol": "gravetrolling",
+      "english": "gravetrolling",
       "represents_mana": false,
       "no_shadow": true
     },

@@ -68,7 +68,9 @@ export const CubeList = () => {
           </div>
           <TopLinks>
             <BackLink to="/hellscubes">cube resources</BackLink>
-            <BackLink to={encodeURIComponent(`/?q=set:${setCode}`)}>search this set</BackLink>
+            <BackLink to={`/search?q=${encodeURIComponent(`set:${setCode}`)}`}>
+              search this set
+            </BackLink>
           </TopLinks>
         </TopBar>
 

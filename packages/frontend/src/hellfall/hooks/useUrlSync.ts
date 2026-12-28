@@ -39,7 +39,10 @@ const sortsEqual: equalityFunction<SortObject> = (mem1: SortObject, mem2: SortOb
 /**
  * Syncs atoms ({@linkcode queryAtom}, {@linkcode querySortAtom}, {@linkcode inputSortAtom},
  * {@linkcode sortAtom}, {@linkcode pageAtom}, {@linkcode summaryAtom}, and {@linkcode invalidAtom})
- * with the url on page/location changes
+ * with the url on page/location changes.
+ *
+ * Subscribes to {@linkcode cardsAtom} (loads the full catalog). Call only from search/card
+ * routes — never from global chrome like Header, or the home page will fetch catalog.json.
  *
  * If you're only using the {@linkcode ControlBar} but the page isn't the search page,
  * use {@linkcode useSyncSorts} instead of this hook.
@@ -228,7 +231,7 @@ export const useNavToSearch = () => {
       searchToSet.append('q', query);
     }
 
-    const newUrl = `/${searchToSet.size ? `?${searchToSet.toString()}` : ''}`;
+    const newUrl = `/search${searchToSet.size ? `?${searchToSet.toString()}` : ''}`;
     navigate(newUrl, {
       replace: false,
     });

@@ -54,7 +54,7 @@
     }
   },
   "dependencies": {
-    "@google-cloud/firestore": "^7.1.0",
+    "@google-cloud/firestore": "^9.4.1",
     "@xmldom/xmldom": "^0.9.12",
     "redos-detector": "^6.1.4"
   }

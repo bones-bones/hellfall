@@ -28,6 +28,13 @@ export const cardJsonHandler = async (
   const headers = withCors({ 'Content-Type': 'application/json' }, req);
   Object.entries(headers).forEach(([k, v]) => res.setHeader(k, v));
 
+  if (req.method !== 'GET') {
+    res.statusCode = 405;
+    res.setHeader('Allow', 'GET');
+    res.end();
+    return;
+  }
+
   try {
     if (!isValidV4UUID(cardId)) {
       res.statusCode = 400;
@@ -61,8 +68,15 @@ export const cardTextHandler = async (
   const headers = withCors({ 'Content-Type': 'text/plain; charset=utf-8' }, req);
   Object.entries(headers).forEach(([k, v]) => res.setHeader(k, v));
 
+  if (req.method !== 'GET') {
+    res.statusCode = 405;
+    res.setHeader('Allow', 'GET');
+    res.end();
+    return;
+  }
+
   try {
-    if (!cardId || cardId.length > 200) {
+    if (!isValidV4UUID(cardId)) {
       res.statusCode = 400;
       res.end('invalid_card_id');
       return;
