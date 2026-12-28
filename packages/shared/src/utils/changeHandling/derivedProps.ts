@@ -737,10 +737,9 @@ export const mergeFromSheet = (existingCard: HCCard.Any, newCard: HCCard.Any): H
  * @param cardMap the map of cards
  */
 export const applyFromMap = (card: HCCard.Any, changeList: anyChange[], cardMap: CardMap) => {
-  const oldRelateds = getAllRelatedPermissive(card, cardMap);
   if (!applyChanges(card, changeList)) return;
   const newRelateds = getAllRelatedPermissive(card, cardMap);
   setDerivedProps(card);
-  updateParts(card, newRelateds);
-  cleanParts(card, oldRelateds);
+  updateParts(card, newRelateds, { bidirectionalTokens: true });
+  cleanParts(card, newRelateds);
 };
