@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { useAuth } from '../auth';
+import { getAuthApiUrl, useAuth } from '../auth';
 import { createStyles } from '@workday/canvas-kit-styling';
 import {
   createStyledDiv,
@@ -8,8 +8,17 @@ import {
   createStyledSpan,
 } from '../styling';
 
+/** Canonical public API host; fall back when REACT_APP_AUTH_API_URL is unset (local). */
+const DEFAULT_PUBLIC_API_BASE = 'https://api.hellfall.skeleton.club';
+
+function getPublicApiDocsUrl(): string {
+  const base = (getAuthApiUrl() || DEFAULT_PUBLIC_API_BASE).replace(/\/$/, '');
+  return `${base}/docs`;
+}
+
 export const Header = () => {
   const { user, logoutUrl, loginUrl } = useAuth();
+  const apiDocsUrl = getPublicApiDocsUrl();
 
   return (
     <>
@@ -19,15 +28,15 @@ export const Header = () => {
           <Navigation>
             <Link to={'/'}>home</Link>, <Link to={'/search'}>search</Link>,{' '}
             <Link to={'/advanced'}>advanced</Link>, <Link to={'/random'}>random</Link>,{' '}
-            <Link to={'/themes'}>themes</Link>, <Link to={'/draft'}>draft</Link>,{' '}
-            <Link to={'/deck-builder'}>deck/cube builder</Link>,{' '}
+            <Link to={'/themes'}>themes</Link>, <Link to={'/deck-builder'}>deck/cube builder</Link>,{' '}
             <Link to={'/hellscubes'}>cube resources</Link>,{' '}
             <Link to={'https://discord.com/channels/631288872814247966/1237418389480407061'}>
               rules
             </Link>
             , <Link to={'/decks'}>constructed</Link>, <Link to={'/Watchwolfwar'}>WatchWolfWar</Link>
             , <Link to={'https://discord.gg/EWFcAnVdkX'}>discord</Link>,{' '}
-            <Link to={'https://www.reddit.com/r/HellsCube/'}>reddit</Link>
+            <Link to={'https://www.reddit.com/r/HellsCube/'}>reddit</Link>,{' '}
+            <a href={apiDocsUrl}>api</a>
           </Navigation>
           {!user ? (
             <AuthBlock>

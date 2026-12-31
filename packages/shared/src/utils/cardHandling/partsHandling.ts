@@ -86,8 +86,13 @@ const numSort = (a: HCRelatedCard, b: HCRelatedCard) => {
  * Updates a card and its related cards
  * @param card card to update
  * @param relateds `CardMap` containing the card's related cards
+ * @param options optional flags; `bidirectionalTokens` also syncs `token` -> `token_maker` links
  */
-export const updateParts = (card: HCCard.Any, relateds: CardMap) => {
+export const updateParts = (
+  card: HCCard.Any,
+  relateds: CardMap,
+  options?: { bidirectionalTokens?: boolean }
+) => {
   if (!card.all_parts) {
     return;
   }
@@ -149,6 +154,35 @@ export const updateParts = (card: HCCard.Any, relateds: CardMap) => {
       ...nonbasics.sort(numSort),
     ];
     return;
+  }
+  if (options?.bidirectionalTokens) {
+    card.all_parts
+      .filter(e => e.component == 'token' && e.id != card.id)
+      .forEach(part => {
+        const cardAsRelated = cardToRelatedCard(card, 'token_maker');
+        if (part.count) {
+          cardAsRelated.count = part.count;
+        }
+        const relatedCard = relateds.getFromPart(part);
+        if (!relatedCard) {
+          const partIndex = card.all_parts!.indexOf(part);
+          if (partIndex !== -1) {
+            card.all_parts!.splice(partIndex, 1);
+          }
+          return;
+        }
+        updatePartFromCard(part, relatedCard);
+        if (card.tags?.includes('persistent-tokens')) {
+          part.persistent = true;
+          cardAsRelated.persistent = true;
+        }
+        const relatedIndex = relatedCard.all_parts?.findIndex(e => e.id == card.id);
+        if (relatedIndex == -1 || relatedIndex == undefined || !relatedCard.all_parts) {
+          pushProp(relatedCard, 'all_parts', cardAsRelated);
+        } else {
+          relatedCard.all_parts[relatedIndex] = cardAsRelated;
+        }
+      });
   }
   card.all_parts
     .filter(e => e.component == 'token_maker')

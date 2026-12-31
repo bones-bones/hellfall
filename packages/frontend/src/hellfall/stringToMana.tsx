@@ -6,11 +6,14 @@ import { createStenciledImg, createStenciledSpan } from '../styling';
 
 export const stringToMana = (text: string, pipSize: string = '18px') => {
   return formatQuotes(text)
-    .split(/({.*?})/)
+    .split(/({.*?}|:\w+:)/)
     .filter(e => e !== '')
     .map((entry, i) => {
-      if (entry.startsWith('{') && entry.endsWith('}')) {
-        const icon = pipMap.get(entry);
+      const isEmoji = /^:\w+:$/.test(entry);
+      if ((entry.startsWith('{') && entry.endsWith('}')) || isEmoji) {
+        const found = pipMap.get(isEmoji ? entry.slice(1, -1) : entry);
+        // :name: only renders as a symbol for emoji pips
+        const icon = isEmoji && !found?.filename.includes('emoji') ? undefined : found;
         return icon ? (
           <PipContainer
             key={`container-${i}`}

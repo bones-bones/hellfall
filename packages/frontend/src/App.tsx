@@ -8,7 +8,6 @@ import { FrontPage } from './front-page';
 
 const Hellscubes = lazy(() => import('./cube-resources').then(m => ({ default: m.Hellscubes })));
 const DeckBuilder = lazy(() => import('./deck-builder').then(m => ({ default: m.DeckBuilder })));
-const Draft = lazy(() => import('./draft').then(m => ({ default: m.Draft })));
 const Decks = lazy(() => import('./decks/Decks').then(m => ({ default: m.Decks })));
 const WatchwolfWar = lazy(() =>
   import('./watchWolf/WatchWolfWar').then(m => ({ default: m.WatchwolfWar }))
@@ -67,7 +66,6 @@ const ApplicationRoutes = () => {
   return useRoutes([
     { path: '/hellscubes/*', element: <Hellscubes /> },
     { path: '/deck-builder/*', element: <DeckBuilder /> },
-    { path: '/draft', element: <Draft /> },
     { path: '/decks/*', element: <Decks /> },
     { path: '/', element: <FrontPage /> },
     { path: '/search', element: <HellFall /> },

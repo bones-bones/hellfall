@@ -29,8 +29,8 @@ export const applyFromCollection = async (
 
   await ensureRelatedPartsResolved(card, allRelatedMap, cardsCol);
 
-  updateParts(card, allRelatedMap);
-  cleanParts(card, oldRelatedMap);
+  updateParts(card, allRelatedMap, { bidirectionalTokens: true });
+  cleanParts(card, allRelatedMap);
 
   await Promise.all(
     allRelatedMap
