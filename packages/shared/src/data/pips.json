@@ -3628,6 +3628,13 @@
       "no_shadow": true
     },
     {
+      "filename": "symbols/emoji/hotpotato.png",
+      "symbol": "hotpotato",
+      "english": "Hot Potato",
+      "represents_mana": false,
+      "no_shadow": true
+    },
+    {
       "filename": "symbols/emoji/wordy.png",
       "symbol": "wordy",
       "english": "Wordy!",
